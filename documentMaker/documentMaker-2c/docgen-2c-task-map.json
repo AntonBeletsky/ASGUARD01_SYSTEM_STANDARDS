@@ -1,0 +1,1286 @@
+{
+  "meta": {
+    "total_issues": 30,
+    "guide_version": "docgen-2c-modernization-1 (audit of documentMaker-2b + ChatGPT report verification + TemplateMonster official pages checked 2026-11-02)",
+    "source_archive": "documentMaker-2b.zip (doc_generator.py v1.0.0, 4030 lines, md5 e3e4479d16d67c178800c268328b7350)",
+    "target_archive": "documentMaker-2c.zip",
+    "plan_only": true,
+    "severity_counts": {
+      "HIGH": 14,
+      "CRITICAL": 7,
+      "MEDIUM": 8,
+      "LOW": 1
+    },
+    "evidence": {
+      "E1": "scratch fixture 'repro': one HTML with Bootstrap/Font Awesome/Google Fonts CDN links, inline <style> (custom properties, @media) and inline <script>, file:///C:/ stylesheet, relative offsetter.css/Offsetter.js, alt='' image, href=#id / label[for] / aria-labelledby / data-bs-target references; unmodified 2b generator",
+      "E2": "scratch fixture 'repro2': root-relative /css/site.css and /js/app.js; vendor/swiper/*; --brand inside @media and --layered inside @layer in a real .css file",
+      "E3": "scratch fixture 'repro3': JS file containing the literals __VERSION__ and __SCRIPTS__; ISO-8859-1 page with accents; package.json with UTF-8 BOM",
+      "E4": "uploaded documentation.html (AuraPhone Pro - Product Page, generated 2026-10-30 by doc_generator.py v1.0.0)",
+      "E5": "performance probe on a synthetic 605 KB / ~5k-line HTML: build_project_data 0.14 s, highlight of the full source 0.24 s, markup x4.2",
+      "TM-IR": "https://helpdesk.templatemonster.com/the-most-common-reasons-for-product-improvement-requests/ (page modified 2024-04-12)",
+      "TM-AR": "https://helpdesk.templatemonster.com/item-archive-requirements/ (page modified 2021-06-17)",
+      "TM-FAQ": "https://helpdesk.templatemonster.com/authors-faqs-how-to-become-a-seller/ (page modified 2026-05-19)"
+    },
+    "milestones": {
+      "M0": {
+        "goal": "safety net before any change",
+        "order": [
+          "docgen-m01"
+        ]
+      },
+      "M1": {
+        "goal": "truth fixes (P0): the document stops stating false or corrupted facts",
+        "order": [
+          "docgen-m08",
+          "docgen-m09",
+          "docgen-m06",
+          "docgen-m04",
+          "docgen-m05",
+          "docgen-m02",
+          "docgen-m07",
+          "docgen-m03",
+          "docgen-m10",
+          "docgen-m11",
+          "docgen-m12"
+        ]
+      },
+      "M2": {
+        "goal": "one model, findings with evidence, self-validation",
+        "order": [
+          "docgen-m13",
+          "docgen-m14",
+          "docgen-m15",
+          "docgen-m30"
+        ]
+      },
+      "M3": {
+        "goal": "Code Manual and User Manual depth",
+        "order": [
+          "docgen-m21",
+          "docgen-m22",
+          "docgen-m16",
+          "docgen-m17",
+          "docgen-m18",
+          "docgen-m19",
+          "docgen-m20"
+        ]
+      },
+      "M4": {
+        "goal": "quality rule packs (static, stdlib)",
+        "order": [
+          "docgen-m23",
+          "docgen-m24"
+        ]
+      },
+      "M5": {
+        "goal": "TemplateMonster profile, author-only report, package validator",
+        "order": [
+          "docgen-m25",
+          "docgen-m26"
+        ]
+      },
+      "M6": {
+        "goal": "UI accessibility/print, acceptance matrix, distribution sync and release",
+        "order": [
+          "docgen-m27",
+          "docgen-m29",
+          "docgen-m28"
+        ]
+      }
+    },
+    "invariants": [
+      "Python standard library only; syntax valid for Python 3.9",
+      "output stays ONE self-contained offline HTML file (no network needed to read it)",
+      "the tool never executes the documented project's code",
+      "two manuals + radio-based switcher keep working without JavaScript",
+      "tier names AUTO / INFERRED / TEMPLATE / FROM docgen-manual.md and their counters are unchanged",
+      "docgen-manual.md is never overwritten (exclusive-create) and hint comments are ignored",
+      "plan.json: every default is 1; partial or malformed plans degrade to 1; 2b plan files still render",
+      "existing CLI flags and exit codes keep their meaning (new flags are additive)",
+      "generation is deterministic apart from the timestamp",
+      "all distribution copies stay byte-identical (checked by tools/sync.py --check)"
+    ],
+    "out_of_scope": [
+      "axe-core / headless-browser audits and automatic screenshots (need Node + a browser; optional adapter later)",
+      "PDF export of the documentation (TemplateMonster asks for HTML documentation)",
+      "numeric 'quality scores'",
+      "React/Vue/Svelte/TypeScript/Tailwind support (limitations stay documented; degradation is tested)",
+      "LLM-assisted summaries",
+      "a real JavaScript AST parser (needs Node)"
+    ],
+    "outcome": {
+      "date": "2026-12-06",
+      "release": "1.1.0",
+      "done": 28,
+      "skipped": 2,
+      "decisions_taken_by_the_assistant": {
+        "D1": "single file kept",
+        "D2": "full scope, no intermediate stops (two items skipped, three partial)",
+        "D3": "visible behaviour changes accepted",
+        "D4": "marketplace report is a separate author-only file",
+        "D5": "Envato profile deferred",
+        "D6": "synthetic fixtures (no AuraPhone source available)",
+        "D7": "Python 3.9 floor kept; verified at the grammar level only"
+      }
+    }
+  },
+  "files": [
+    {
+      "file": "doc_generator.py",
+      "issues": [
+        {
+          "id": "docgen-m01",
+          "category": "QA_HARNESS",
+          "severity": "HIGH",
+          "change_type": "ADD",
+          "location": {
+            "lines": {
+              "start": 3933,
+              "end": 3933
+            },
+            "context": "def main(argv=None) -> int:",
+            "scope": "new tests/ directory + fixtures (anchor: main(), the entry point tests import around)"
+          },
+          "current": "No automated tests exist in the archive: no tests/ directory; evals.json holds 7 LLM prompts and manual-trace-results.md is a hand trace. A behaviour change cannot be proven safe. VERSION stayed '1.0.0' while the code differs between builds (4030 lines here vs 3262 in the docgenerator skill preinstalled in the sandbox), so even drift is undetectable.",
+          "expected": "tests/ using stdlib unittest + committed fixtures: the existing sample-project plus F1-F4 and F8 from this audit (E1 bootstrap+inline, E2 path edge cases, E3 hostile/encoding input, missing-resources). A BASELINE snapshot of current analysis facts (stats dict, User Manual tiers, notes lists) is recorded BEFORE any code change so each later behaviour change is a reviewed diff. Desired behaviour for E1-E3 is encoded up front as unittest.expectedFailure tests that flip to passing in the milestone that fixes them. Runner: python3 -m unittest discover tests (no third-party packages).",
+          "description": "Effort M. Prerequisite for every other item (milestone M0). Acceptance: baseline committed; suite green on unmodified 2b; every repro from E1-E3 exists as a test that currently fails for the stated reason.",
+          "rule_ref": "audit E1-E3; ChatGPT report step 8 'Regression & Acceptance' moved FIRST",
+          "dependencies": [],
+          "effort": "M",
+          "milestone": "M0",
+          "status": "done"
+        },
+        {
+          "id": "docgen-m02",
+          "category": "INLINE_BLIND",
+          "severity": "CRITICAL",
+          "change_type": "ADD",
+          "location": {
+            "lines": {
+              "start": 3879,
+              "end": 3881
+            },
+            "context": "html_files = {p: analyze_html(p, read_text_safe(root / p)) for p in html_paths}",
+            "scope": "build_project_data(); _HTMLAnalyzer must also record script type + start line of each inline block"
+          },
+          "current": "_HTMLAnalyzer stores every inline <style>/<script> body (lines 743, 749; HtmlInfo.inline_styles/inline_scripts) but nothing ever reads them (grep: no other use). build_project_data analyzes only .css/.js files, so a single-file template reports '1 HTML, 0 CSS, 0 JS', has an empty palette/breakpoints/custom-property list and no semantic edges, and every class/id looks unused. E1: .carousel-nav-btn, .carousel-track, .product-gallery are flagged although used by the page's own <style>/<script>. E4: '0 CSS, 0 JS' for an 8,600-line page.",
+          "expected": "Every inline block becomes a virtual file (index.html#style-1, index.html#script-1) carrying origin file, block index and start line, and is run through analyze_css/analyze_js. Non-JS script types (application/ld+json, importmap, speculationrules, text/*) are excluded using the recorded type attribute. Edges, used_tokens, stats, palette, breakpoints, custom properties, TODOs include the virtual files; edge source is the parent HTML file (no extra graph nodes). Counts are reported separately: local CSS files / inline <style> blocks / external CSS, and the same for JS.",
+          "description": "Effort L. The single largest root cause: explains the 0/0 statistics, the 284 'unused' entries, the empty palette and 'No CSS custom properties' in E4. Domino: stat chips (3824-3827) and overview lede (3205) wording; plan.json meta; code-panel regions (m11); Customization section (m19).",
+          "rule_ref": "audit E1, E4; ChatGPT report 2.1/2.2 (root cause is broader than Bootstrap)",
+          "dependencies": [
+            {
+              "issue_id": "docgen-m03",
+              "file": "doc_generator.py",
+              "description": "usage model consumes inline CSS/JS tokens"
+            },
+            {
+              "issue_id": "docgen-m05",
+              "file": "doc_generator.py",
+              "description": "inline CSS must go through the improved parser"
+            },
+            {
+              "issue_id": "docgen-m07",
+              "file": "doc_generator.py",
+              "description": "imports/@import inside inline blocks feed the dependency inventory"
+            },
+            {
+              "issue_id": "docgen-m11",
+              "file": "doc_generator.py",
+              "description": "inline blocks become collapsible code regions with line anchors"
+            },
+            {
+              "issue_id": "docgen-m12",
+              "file": "doc_generator.py",
+              "description": "scope line counts inline blocks"
+            }
+          ],
+          "effort": "L",
+          "milestone": "M1",
+          "status": "done"
+        },
+        {
+          "id": "docgen-m03",
+          "category": "USAGE_MODEL",
+          "severity": "CRITICAL",
+          "change_type": "REPLACE",
+          "location": {
+            "lines": {
+              "start": 1738,
+              "end": 1745
+            },
+            "context": "# unused id/class (declared in HTML but never matched by any CSS",
+            "scope": "analyze_project_stats(); build_edges() used_tokens; overview note wording (3259-3262)"
+          },
+          "current": "unused_ids/unused_classes = declared in HTML minus used_tokens, and used_tokens only comes from CSS-file selectors and JS queries/writes (1498-1663). Not counted: inline CSS/JS (m02), HTML-internal references (href=\"#id\", label[for], aria-labelledby/-describedby/-controls, data-bs-target/-parent) and classes supplied by external frameworks. Wording: 'Unused id / class ... leftover from a refactor'. E1: #details, #details-title, #color-black, #write-modal flagged though referenced via href/aria/for/data-bs-target; .btn/.container/.modal flagged (Bootstrap). E4: 40 shown + '...and 244 more'.",
+          "expected": "Evidence-based status per id/class: used (CSS, JS, inline, or HTML reference); externally-resolved (matches a version-tagged pattern table for a framework that is actually present in the dependency inventory: Bootstrap 5 grid/utilities/components, Font Awesome fa-*, Material Symbols); dynamically-referenced (prefix of a string-built class in classList/className); unresolved (no usage found by the static scan); unknown (analysis blind: minified/unreadable/unsupported file present). Only 'unresolved' is listed, titled 'No usage found in the static scan', with counts per status and the patterns applied; the words unused/dead/leftover are never used without qualification.",
+          "description": "Effort L. The pattern table is maintained data with a version tag and an explicit 'unknown' fallback (never a silent guess); the HTML reference attribute list is closed and documented. Acceptance: E1 reports none of the custom/Bootstrap/anchor/aria/label cases, and a genuinely unreferenced class is still reported.",
+          "rule_ref": "audit E1, E4; ChatGPT report 2.1 (status vocabulary Used/Externally resolved/Dynamic/Unresolved/Unknown adopted; Unresolved != Unused)",
+          "dependencies": [
+            {
+              "issue_id": "docgen-m02",
+              "file": "doc_generator.py",
+              "description": "inline CSS/JS must count as usage"
+            },
+            {
+              "issue_id": "docgen-m07",
+              "file": "doc_generator.py",
+              "description": "framework patterns apply only to frameworks found in the inventory"
+            },
+            {
+              "issue_id": "docgen-m13",
+              "file": "doc_generator.py",
+              "description": "statuses become finding fields"
+            }
+          ],
+          "effort": "L",
+          "milestone": "M1",
+          "status": "done"
+        },
+        {
+          "id": "docgen-m04",
+          "category": "PATH_MODEL",
+          "severity": "CRITICAL",
+          "change_type": "REPLACE",
+          "location": {
+            "lines": {
+              "start": 136,
+              "end": 167
+            },
+            "context": "def resolve_relative(base_file_rel: str, ref: str) -> Optional[str]:",
+            "scope": "resolve_relative() and every caller (analyze_html 781-787, analyze_css 1003-1007, build_edges 1524-1576)"
+          },
+          "current": "resolve_relative returns None for any reference that has a scheme or starts with '//' (149-151), so file:///C:/... and file://C:/... are treated as ordinary external URLs: no warning, listed beside CDN dependencies (E1; E4: two file:///C:/GitHub/bsshtml/... stylesheets and nine <img src=file://C:/...>). A root-relative '/css/site.css' is not resolved against the project root and is reported as a Warning 'Unresolved link' although css/site.css exists (E2).",
+          "expected": "resolve_reference() returns a small classification {kind, target, note}: project-relative; root-relative (resolved against the project root, note 'works only when the site root is the project folder'); external-url; protocol-relative; local-absolute (file:, drive letter, UNC, /Users/..., /home/...); data/mailto/tel/anchor/javascript; empty. Applied uniformly to <link>, <script>, <img>/<source>/<video>/<iframe>, <a>, CSS @import/url() and JS import/require. Edge kinds gain 'local-absolute' and 'unresolved' splits into 'missing-file' vs 'ignored-folder' (m06).",
+          "description": "Effort M. Fixes the false Warnings (root-relative) and the missing one (file://). Domino: stats.unresolved_links (1763-1766), overview Warning tier (3192, 3272-3277), images table (2783-2794), Troubleshooting (m20). Existing 'external' CDN edges must stay unchanged (sample-project baseline).",
+          "rule_ref": "audit E1, E2, E4; ChatGPT report 2.3 (file:// is worse than described: it is not flagged at all)",
+          "dependencies": [
+            {
+              "issue_id": "docgen-m06",
+              "file": "doc_generator.py",
+              "description": "'ignored-folder' classification needs the shallow index of skipped folders"
+            },
+            {
+              "issue_id": "docgen-m13",
+              "file": "doc_generator.py",
+              "description": "local-absolute becomes a finding with evidence"
+            },
+            {
+              "issue_id": "docgen-m20",
+              "file": "doc_generator.py",
+              "description": "Troubleshooting rows are generated from these classes"
+            }
+          ],
+          "effort": "M",
+          "milestone": "M1",
+          "status": "done"
+        },
+        {
+          "id": "docgen-m05",
+          "category": "CSS_TOKENS",
+          "severity": "HIGH",
+          "change_type": "REPLACE",
+          "location": {
+            "lines": {
+              "start": 1026,
+              "end": 1046
+            },
+            "context": "nested = []",
+            "scope": "analyze_css() at-rule handling; custom_props_defined data shape (consumers 2859-2863, 3421, 3608)"
+          },
+          "current": "Custom properties are defined only for top-level rules (987-989). Rules nested in @media/@supports are parsed but only var() usages and colours are collected (1033-1037), not definitions; @layer/@container/@scope bodies are 'other' and not parsed at all (1042-1046); @property is ignored. E2: '--brand' inside @media and '--layered' inside @layer -> the User Manual says 'No CSS custom properties were found'.",
+          "expected": "One recursive walk over at-rule bodies (media, supports, layer, container, scope, document) collecting rules, custom-property definitions with context (selector + enclosing at-rule + line), var() usages with fallbacks, colours, breakpoints; @property registered tokens; @font-face families/src; external @import/url() targets for the dependency inventory. custom_props_defined becomes name -> list of definitions (value, context, line) so conditional overrides are visible; a compatibility accessor keeps returning the base value for existing callers.",
+          "description": "Effort M. Acceptance: E2 lists both tokens with their contexts; the sample-project's tokens are unchanged.",
+          "rule_ref": "audit E2; extends ChatGPT report 5.1 (contradiction also occurs with real .css files)",
+          "dependencies": [
+            {
+              "issue_id": "docgen-m02",
+              "file": "doc_generator.py",
+              "description": "inline CSS runs through the same parser"
+            },
+            {
+              "issue_id": "docgen-m19",
+              "file": "doc_generator.py",
+              "description": "Customization guide consumes definitions + contexts"
+            }
+          ],
+          "effort": "M",
+          "milestone": "M1",
+          "status": "done"
+        },
+        {
+          "id": "docgen-m06",
+          "category": "PATH_MODEL",
+          "severity": "HIGH",
+          "change_type": "REPLACE",
+          "location": {
+            "lines": {
+              "start": 532,
+              "end": 537
+            },
+            "context": "def should_ignore_dir(dirname: str) -> bool:",
+            "scope": "scan_project() and DEFAULT_IGNORE_DIRS (46-50)"
+          },
+          "current": "scan_project skips DEFAULT_IGNORE_DIRS (including vendor, dist, build, out) and every dot-directory entirely. Files that live there but are referenced by pages are reported as Warnings 'Unresolved links' (E2: vendor/swiper/swiper.min.css and .js exist), and local third-party libraries in vendor/ never reach Third-party credits. The skip is silent: nothing tells the reader which folders were ignored.",
+          "expected": "Ignored folders are indexed shallowly: existence set (for path resolution), size, and a banner sniff (first 2 KB of .js/.css for '/*! name vX.Y.Z | licence */'-style headers), but not deep-analyzed, not listed in the tree, not given cards. node_modules and VCS folders stay fully skipped (only 'present' is noted). The Overview gains an 'Ignored folders' note (folder, file count, how to include: --no-default-ignore, new --include DIR). Symlink loops are guarded with a visited-realpath set.",
+          "description": "Effort M. The symlink guard is a hardening item that was NOT reproduced in this audit (untested hypothesis): implement with a fixture. Domino: 'ignored-folder' edge class (m04); banner detection feeds the dependency inventory (m07).",
+          "rule_ref": "audit E2; not mentioned in the ChatGPT report",
+          "dependencies": [
+            {
+              "issue_id": "docgen-m04",
+              "file": "doc_generator.py",
+              "description": "needs the new edge classification"
+            },
+            {
+              "issue_id": "docgen-m07",
+              "file": "doc_generator.py",
+              "description": "banner sniff produces local-vendor dependencies"
+            }
+          ],
+          "effort": "M",
+          "milestone": "M1",
+          "status": "done",
+          "outcome_note": "indexing of vendor/dist/build/out done; the symlink-loop guard exists in the new indexer only"
+        },
+        {
+          "id": "docgen-m07",
+          "category": "DEP_INVENTORY",
+          "severity": "CRITICAL",
+          "change_type": "ADD",
+          "location": {
+            "lines": {
+              "start": 1713,
+              "end": 1729
+            },
+            "context": "# external libraries (from script src and import/require that don't",
+            "scope": "analyze_project_stats() external_libs; consumers: overview 3247, UM Requirements 3558, UM Credits 3636; _relations_for 2643 lists raw hrefs separately"
+          },
+          "current": "'External libraries' = filenames of <script src> and JS imports only; stylesheets, web fonts and icon fonts are not considered, and only the last path segment is kept (host, package and version are discarded). E1/E4: seven dependencies (Bootstrap CSS + JS 5.3.2, Font Awesome 6.5.2, Material Symbols, Nunito Sans, two local CSS) produce one credits row: 'bootstrap.bundle.min.js - version - licence unknown'.",
+          "expected": "A Dependency record {name, version, kind css|js|font|icon-font|image-host|local-vendor|npm, source cdn-host|local-path|npm, url, loaded_from file:line, integrity/crossorigin present?, bundled copy present?, licence {value, source banner|package.json|none}} built once from <link> (stylesheet, preload/modulepreload, icon), <script src>, CSS @import/@font-face/url(), JS import/require, package.json dependencies, and banners of local vendor files (m06). Version parsers: jsDelivr (/npm/pkg@ver/), cdnjs (/ajax/libs/name/ver/), unpkg, Google Fonts (family, weights, axes). Overview, Requirements and Credits render from this one list; licence stays 'unknown - verify manually' unless a banner or package.json supplies it.",
+          "description": "Effort L. Marketplace-relevant: TemplateMonster requires third-party plugins to be included in the archive and described, and paid plugins/fonts/keys to be disclosed (TM-IR). The list also gates the framework-pattern table in m03. Acceptance: E1 -> 7 rows, Bootstrap 5.3.2 recognised from the URL.",
+          "rule_ref": "audit E1, E4; ChatGPT report 2.2 and 5.2; TM-IR",
+          "dependencies": [
+            {
+              "issue_id": "docgen-m06",
+              "file": "doc_generator.py",
+              "description": "local vendor libraries come from the shallow index"
+            },
+            {
+              "issue_id": "docgen-m12",
+              "file": "doc_generator.py",
+              "description": "Requirements/Credits scope statements"
+            },
+            {
+              "issue_id": "docgen-m25",
+              "file": "doc_generator.py",
+              "description": "marketplace profile checks plugin/font disclosure"
+            }
+          ],
+          "effort": "L",
+          "milestone": "M1",
+          "status": "done"
+        },
+        {
+          "id": "docgen-m08",
+          "category": "RENDER_SAFETY",
+          "severity": "CRITICAL",
+          "change_type": "REPLACE",
+          "location": {
+            "lines": {
+              "start": 3853,
+              "end": 3868
+            },
+            "context": "html = DOCUMENT_TEMPLATE",
+            "scope": "render_document() template filling"
+          },
+          "current": "render_document fills DOCUMENT_TEMPLATE with 15 sequential str.replace calls. Content inserted by early calls (project source in code panels, README, titles) is scanned again by later calls, so any documented source containing __VERSION__ or __SCRIPTS__ is corrupted. E3: \"__VERSION__\" is rendered as \"1.0.0\" and \"__SCRIPTS__\" is replaced by the generator's own ~5 KB DOC_JS inside the displayed source.",
+          "expected": "Single-pass substitution over the template only: re.sub(r'__([A-Z][A-Z_]*)__', lambda m: values.get(m.group(1), m.group(0)), TEMPLATE) so inserted values are never rescanned and unknown tokens stay as written. Same treatment for any other token-templated strings. Hostile fixture E3 becomes a permanent test.",
+          "description": "Effort S. Highest value per changed line: a silent corruption of the 'what the source says' view. Acceptance: output contains the literal tokens from E3; the self-check (m15) asserts no template token remains in non-code regions.",
+          "rule_ref": "audit E3; not mentioned in the ChatGPT report",
+          "dependencies": [
+            {
+              "issue_id": "docgen-m15",
+              "file": "doc_generator.py",
+              "description": "post-render check for stray tokens"
+            }
+          ],
+          "effort": "S",
+          "milestone": "M1",
+          "status": "done"
+        },
+        {
+          "id": "docgen-m09",
+          "category": "ENCODING_IO",
+          "severity": "HIGH",
+          "change_type": "REPLACE",
+          "location": {
+            "lines": {
+              "start": 91,
+              "end": 98
+            },
+            "context": "def read_text_safe(path: Path) -> str:",
+            "scope": "read_text_safe(); analyze_package_json (379-383); package.json read (3890-3895); _read_optional (416-425)"
+          },
+          "current": "read_text_safe tries utf-8, utf-8-sig, cp1251, latin-1: cp1251 decodes almost any byte string, so Western-European files become Cyrillic mojibake (E3: 'Cafe Creme' with accents -> 'Cafy Cryme' in Cyrillic letters). A UTF-8 BOM survives the first 'utf-8' attempt; a package.json with BOM fails json.loads, analyze_package_json silently returns None, and the User Manual states 'No package.json scripts were found' (3582-3584) (E3).",
+          "expected": "Decode order: BOM sniff -> strict utf-8 -> declared charset (<meta charset>, <meta http-equiv>, CSS @charset) -> cp1252 -> utf-8 with errors='replace'. The function returns (text, encoding, issues); non-UTF-8 files and replaced characters produce an Info finding; BOM is stripped at read time for every file type. A package.json that exists but cannot be parsed yields a visible finding ('package.json present but unreadable: <reason>') and the manual says so instead of claiming absence.",
+          "description": "Effort S. The cp1251-first order looks like a Cyrillic-author assumption: keep cp1251 only when declared. Domino: every read site (3879-3881, 3893, 3902-3907).",
+          "rule_ref": "audit E3; not mentioned in the ChatGPT report",
+          "dependencies": [
+            {
+              "issue_id": "docgen-m12",
+              "file": "doc_generator.py",
+              "description": "unreadable files are part of the scan scope"
+            },
+            {
+              "issue_id": "docgen-m13",
+              "file": "doc_generator.py",
+              "description": "decode fallbacks and unreadable package.json become findings"
+            }
+          ],
+          "effort": "S",
+          "milestone": "M1",
+          "status": "done"
+        },
+        {
+          "id": "docgen-m10",
+          "category": "SILENT_CAP",
+          "severity": "HIGH",
+          "change_type": "REPLACE",
+          "location": {
+            "lines": {
+              "start": 2766,
+              "end": 2806
+            },
+            "context": "for level, text in info.headings[:40]:",
+            "scope": "_struct_panel_html() caps (2766, 2789, 2798-2799, 2804-2810); CSS/JS cards caps (2879, 2891, 2908); overview notes (3257-3289)"
+          },
+          "current": "The HTML card truncates without telling the reader: headings[:40], images[:30], ids[:40], classes[:60], external links[:20], comments[:20] each cut at 160 characters. E4: the class list stops at 60 of >=284 with no marker; 20 comments are shown and 12 are truncated with an ellipsis, cutting the 'Why' / 'Watch for' parts of the author's structured notes.",
+          "expected": "Shared helper _capped_list_html(items, cap, noun) renders 'showing N of M' and keeps the full list in a collapsed <details> (nothing is lost). Comments render in full (collapsible) instead of 160-character previews. CSS/JS card caps and the Cartographer's lists use the same helper.",
+          "description": "Effort M. Pure rendering change, safe early; unblocks the structured-comment parser (m17).",
+          "rule_ref": "audit E4; not mentioned in the ChatGPT report (it praised the comment notes without noticing they are cut)",
+          "dependencies": [
+            {
+              "issue_id": "docgen-m11",
+              "file": "doc_generator.py",
+              "description": "same 'showing N of M' principle for source code"
+            },
+            {
+              "issue_id": "docgen-m17",
+              "file": "doc_generator.py",
+              "description": "structured comments need the full text"
+            }
+          ],
+          "effort": "M",
+          "milestone": "M1",
+          "status": "done"
+        },
+        {
+          "id": "docgen-m11",
+          "category": "SILENT_CAP",
+          "severity": "CRITICAL",
+          "change_type": "REPLACE",
+          "location": {
+            "lines": {
+              "start": 2725,
+              "end": 2737
+            },
+            "context": "def _code_panel(slug: str, raw: str, kind: str) -> str:",
+            "scope": "_code_panel(); constant MINIFIED_MAX_FILE_FOR_FULL_DUMP (68); build_file_card_* callers"
+          },
+          "current": "_code_panel shows only the first 20,000 characters of ANY file larger than that (the constant is named MINIFIED_... but applies to readable files too). E4: 'This file is large (461.6 KB) - showing the first 20000 characters' = 4.3% of the page; the Code Manual's headline feature is unusable for exactly the files that need it. No line numbers, no jump-to-line, no search inside source.",
+          "expected": "Full source by default within budgets (per file <= 2 MB raw, per document <= 8 MB raw; measured in E5: a 605 KB HTML highlights in 0.24 s and yields x4.2 markup); --max-source-kb changes it; over-budget or minified files keep truncation with an explicit reason. Large files are split into collapsible logical regions with line ranges (HTML: head, each inline <style>/<script>, body sections; CSS: banner-comment blocks and @media groups; JS: functions/classes), with line numbers and id=L<n> anchors so findings and the symbol index (m16) can deep-link.",
+          "description": "Effort L. Output grows ~4x of source; budgets keep it bounded. Domino: inline-block regions need m02; evidence links need m13; print CSS must expand regions (m27).",
+          "rule_ref": "audit E4, E5; ChatGPT report 2.4 (confirmed; applies to all files, not only minified)",
+          "dependencies": [
+            {
+              "issue_id": "docgen-m02",
+              "file": "doc_generator.py",
+              "description": "inline blocks become regions"
+            },
+            {
+              "issue_id": "docgen-m10",
+              "file": "doc_generator.py",
+              "description": "shared 'showing N of M' helper"
+            },
+            {
+              "issue_id": "docgen-m13",
+              "file": "doc_generator.py",
+              "description": "findings link to line anchors"
+            },
+            {
+              "issue_id": "docgen-m16",
+              "file": "doc_generator.py",
+              "description": "symbol index jumps to line anchors"
+            },
+            {
+              "issue_id": "docgen-m17",
+              "file": "doc_generator.py",
+              "description": "components link to line anchors"
+            },
+            {
+              "issue_id": "docgen-m19",
+              "file": "doc_generator.py",
+              "description": "'where to change' pointers use line anchors"
+            }
+          ],
+          "effort": "L",
+          "milestone": "M1",
+          "status": "done",
+          "outcome_note": "whole file, line numbers, jump list and anchors; regions are a jump list, not collapsible"
+        },
+        {
+          "id": "docgen-m12",
+          "category": "CLAIM_SCOPE",
+          "severity": "CRITICAL",
+          "change_type": "REPLACE",
+          "location": {
+            "lines": {
+              "start": 3605,
+              "end": 3624
+            },
+            "context": "# 5. Customization -------------------------------------------------",
+            "scope": "build_user_manual(): Customization (3620-3623), Requirements (3561-3565), Credits (3653), Getting started (3582-3584); tier helper (3489-3503)"
+          },
+          "current": "Negative statements are issued under an AUTO badge with no statement of what was scanned: Customization says 'No CSS custom properties were found, so there is no single place to change colors or spacing from' (tier auto); Requirements 'The scan found no ... external libraries'; Credits 'No dependencies ... were detected'. In E1/E4 these are false because the scan was blind to inline CSS and CDN stylesheets. limitations.md admits 'A tier is provenance, not correctness' but the document gives the reader no way to see the scan scope.",
+          "expected": "Every User Manual section carries a Scope line (what was read: N local files, N inline blocks, N ignored folders, N unreadable/minified files, encoding fallbacks). A negative claim is emitted only when the scope was complete for that claim; otherwise the section shows 'AUTO - limited scope' with the reason and the inference sentence ('so there is no single place...') is removed or made conditional. Tier names stay AUTO / INFERRED / TEMPLATE / FROM docgen-manual.md (existing counters unchanged); 'limited scope' is a qualifier, not a fifth tier.",
+          "description": "Effort M. This is the product's own honesty principle applied to absence-claims. Acceptance: no fixture ever prints 'No CSS custom properties' while the model holds tokens (also enforced by m15).",
+          "rule_ref": "audit E1, E4; ChatGPT report 5.1 and 4.3",
+          "dependencies": [
+            {
+              "issue_id": "docgen-m02",
+              "file": "doc_generator.py",
+              "description": "scope counts inline blocks"
+            },
+            {
+              "issue_id": "docgen-m05",
+              "file": "doc_generator.py",
+              "description": "token scan completeness"
+            },
+            {
+              "issue_id": "docgen-m06",
+              "file": "doc_generator.py",
+              "description": "ignored folders are scope"
+            },
+            {
+              "issue_id": "docgen-m09",
+              "file": "doc_generator.py",
+              "description": "unreadable files are scope"
+            },
+            {
+              "issue_id": "docgen-m15",
+              "file": "doc_generator.py",
+              "description": "contradiction check re-verifies the same rule"
+            }
+          ],
+          "effort": "M",
+          "milestone": "M1",
+          "status": "done",
+          "outcome_note": "scope line plus conditional wording; the limited-scope qualifier is a text note, not a fifth tier"
+        },
+        {
+          "id": "docgen-m13",
+          "category": "FINDINGS_MODEL",
+          "severity": "HIGH",
+          "change_type": "ADD",
+          "location": {
+            "lines": {
+              "start": 3255,
+              "end": 3298
+            },
+            "context": "notes = []",
+            "scope": "new Finding/Evidence/Rule dataclasses (near Edge, line 286); stats 1738-1774; build_overview_section notes; plan diagnostics keys 3107-3108, counts 3121-3128"
+          },
+          "current": "Each diagnostic is a bare list in stats (unused_ids, unused_classes, orphan_css_selectors, unresolved_links, dom_unresolved, images_no_alt, todos) rendered directly by the Overview with 20/40-item caps, no file/line evidence, a two-tier vocabulary (Warning only for 'Unresolved links') and no stable ids. Nothing can be filtered, exported, deep-linked or tested.",
+          "expected": "Finding(id, rule_id, category, severity Error|Warning|Info|Suggestion|Manual, confidence confirmed|likely|possible, message, evidence[file,line,snippet], recommendation, status) plus a Rule registry (stable ids such as ASSET-001, CSS-004; title; rationale; source). The six existing diagnostics migrate to findings; Cartographer's notes become a view over findings (grouped by rule, evidence linking to code-panel anchors from m11); stats keys remain as derived views for compatibility and for plan.json counts.",
+          "description": "Effort L. No numeric 'quality score' anywhere (the ChatGPT report itself warns against it): counts per severity/confidence only.",
+          "rule_ref": "ChatGPT report 6.2/6.4/6.7 (Unified Project Model + Findings), scoped to what the single-file tool can carry",
+          "dependencies": [
+            {
+              "issue_id": "docgen-m03",
+              "file": "doc_generator.py",
+              "description": "usage statuses are finding fields"
+            },
+            {
+              "issue_id": "docgen-m04",
+              "file": "doc_generator.py",
+              "description": "local-absolute / missing-file findings"
+            },
+            {
+              "issue_id": "docgen-m11",
+              "file": "doc_generator.py",
+              "description": "evidence anchors"
+            },
+            {
+              "issue_id": "docgen-m14",
+              "file": "doc_generator.py",
+              "description": "export of findings"
+            },
+            {
+              "issue_id": "docgen-m15",
+              "file": "doc_generator.py",
+              "description": "validation reads findings"
+            },
+            {
+              "issue_id": "docgen-m23",
+              "file": "doc_generator.py",
+              "description": "markup/SEO rules emit findings"
+            },
+            {
+              "issue_id": "docgen-m24",
+              "file": "doc_generator.py",
+              "description": "CSS/JS/asset rules emit findings"
+            },
+            {
+              "issue_id": "docgen-m25",
+              "file": "doc_generator.py",
+              "description": "marketplace rules emit findings"
+            }
+          ],
+          "effort": "L",
+          "milestone": "M2",
+          "status": "done"
+        },
+        {
+          "id": "docgen-m14",
+          "category": "FINDINGS_MODEL",
+          "severity": "MEDIUM",
+          "change_type": "ADD",
+          "location": {
+            "lines": {
+              "start": 3947,
+              "end": 3949
+            },
+            "context": "parser.add_argument(\"--plan-only\", action=\"store_true\",",
+            "scope": "CLI flags in main() (3938-3958)"
+          },
+          "current": "No machine-readable output exists; tests and downstream tools can only scrape the HTML.",
+          "expected": "--json PATH writes the analysis (files, inline blocks, dependencies, tokens with definitions, usage statuses, findings, scope, tool version/build id) with stable key order and a schema version; optional embedding as <script type=application/json id=docgen-data> behind a flag. Used by golden tests (m29).",
+          "description": "Effort S. Schema versioned (schema: 1).",
+          "rule_ref": "ChatGPT report 6.1 (single analysis -> many views)",
+          "dependencies": [
+            {
+              "issue_id": "docgen-m13",
+              "file": "doc_generator.py",
+              "description": "findings are part of the export"
+            },
+            {
+              "issue_id": "docgen-m29",
+              "file": "doc_generator.py",
+              "description": "golden snapshots compare this JSON"
+            }
+          ],
+          "effort": "S",
+          "milestone": "M2",
+          "status": "done"
+        },
+        {
+          "id": "docgen-m15",
+          "category": "SELF_VALIDATION",
+          "severity": "HIGH",
+          "change_type": "ADD",
+          "location": {
+            "lines": {
+              "start": 4020,
+              "end": 4025
+            },
+            "context": "print(\"Building documentation …\")",
+            "scope": "main(): between render_document() and out_path.write_text()"
+          },
+          "current": "Generation ends with write_text(html); no check that the document is internally consistent. E4 shipped 'No CSS custom properties' next to 45 visible custom properties, and E3 shipped corrupted source: both are catchable by a post-render pass.",
+          "expected": "Validation pass before writing: (a) same fact, same number across Overview / User Manual / graph / plan meta; (b) no absence-claim contradicts the model; (c) every internal #anchor in the generated document resolves, ids unique, every label[for]/aria-controls target exists, radio/label pairs complete; (d) no unreplaced __TOKEN__ outside code; (e) sections required by plan/profile present; (f) determinism (stable ordering, timestamp isolated). Results: stderr summary, collapsible 'Generation report' at the end of the document, exit code 3 with --strict.",
+          "description": "Effort M. The 'Validation Engine' of the ChatGPT report, scoped to what can be checked without a browser.",
+          "rule_ref": "ChatGPT report 6.10; audit E3, E4",
+          "dependencies": [
+            {
+              "issue_id": "docgen-m08",
+              "file": "doc_generator.py",
+              "description": "stray-token check"
+            },
+            {
+              "issue_id": "docgen-m12",
+              "file": "doc_generator.py",
+              "description": "absence-claim check"
+            },
+            {
+              "issue_id": "docgen-m13",
+              "file": "doc_generator.py",
+              "description": "reads findings and scope"
+            }
+          ],
+          "effort": "M",
+          "milestone": "M2",
+          "status": "done"
+        },
+        {
+          "id": "docgen-m30",
+          "category": "PLAN_JSON",
+          "severity": "LOW",
+          "change_type": "ADD",
+          "location": {
+            "lines": {
+              "start": 3142,
+              "end": 3181
+            },
+            "context": "def _normalize_plan(plan: dict, pdata: \"ProjectData\") -> dict:",
+            "scope": "_PLAN_*_KEYS (3105-3108), derive_generation_plan (3111-3139), _normalize_plan (3142-3181)"
+          },
+          "current": "plan.json knows four sections, two manuals, six diagnostics and per-file deep_analyze; it cannot address inline blocks, rules, profiles or source budgets.",
+          "expected": "Additive keys only: files entries for inline blocks (index.html#style-1), rules (per rule id 1/0), profile, source_budget_kb; every default stays 1 and partial/malformed plans still degrade to 1; _available_diagnostic_counts reports counts per status/severity.",
+          "description": "Effort S. Existing plan files written by 2b must render identically (compat test).",
+          "rule_ref": "existing plan.json principle 'every default is 1' (README)",
+          "dependencies": [
+            {
+              "issue_id": "docgen-m02",
+              "file": "doc_generator.py",
+              "description": "inline blocks as plan entries"
+            },
+            {
+              "issue_id": "docgen-m13",
+              "file": "doc_generator.py",
+              "description": "rule ids"
+            },
+            {
+              "issue_id": "docgen-m25",
+              "file": "doc_generator.py",
+              "description": "profile key"
+            }
+          ],
+          "effort": "S",
+          "milestone": "M2",
+          "status": "done"
+        },
+        {
+          "id": "docgen-m21",
+          "category": "MD_RENDER",
+          "severity": "HIGH",
+          "change_type": "REPLACE",
+          "location": {
+            "lines": {
+              "start": 454,
+              "end": 521
+            },
+            "context": "def _simple_markdown_to_html(text: str) -> str:",
+            "scope": "_simple_markdown_to_html(); parse_manual_md (3394-3412)"
+          },
+          "current": "The renderer supports headings, paragraphs, '-'/'*' bullets, fences, bold, inline code and links only: numbered lists collapse into one paragraph, images and tables are unsupported, no italics, no callouts - yet installation steps are numbered and TemplateMonster expects screenshots in modification guides (TM-IR). Documented as a limitation (limitations.md, 'Markdown is minimal') rather than solved.",
+          "expected": "Add ordered lists, nested bullets, pipe tables, *italic*, blockquote callouts mapped to the existing Note/Warning styles ('> **Note**', '> **Warning**') and images ![alt](relative/path.png) embedded as data: URIs (png/jpg/gif/webp only; per-image and total size caps; SVG excluded; missing file -> visible placeholder + finding) so the single HTML stays portable. Keep the escape-first design (esc() before any inline markup) and the link allow-list.",
+          "description": "Effort M. Highest-leverage fix for the hand-written half of the manual (install steps, FAQ, customization notes). Test with hostile markdown (script tags, javascript: links, oversized images).",
+          "rule_ref": "audit code reading; TM-IR (screenshots); ChatGPT report 6.8 (screenshots, but dependency-free)",
+          "dependencies": [
+            {
+              "issue_id": "docgen-m22",
+              "file": "doc_generator.py",
+              "description": "new section set uses the richer renderer"
+            }
+          ],
+          "effort": "M",
+          "milestone": "M3",
+          "status": "done"
+        },
+        {
+          "id": "docgen-m22",
+          "category": "USER_MANUAL",
+          "severity": "MEDIUM",
+          "change_type": "REPLACE",
+          "location": {
+            "lines": {
+              "start": 3366,
+              "end": 3371
+            },
+            "context": "_MANUAL_SECTION_ORDER = (",
+            "scope": "_MANUAL_SECTION_ALIASES/_ORDER (3355-3371), coverage counter (3713-3729), build_manual_scaffold (3415-3472)"
+          },
+          "current": "Exactly nine sections; order and aliases are hard-coded and the coverage counter counts nine.",
+          "expected": "Extend the section list while keeping the nine existing slugs, aliases and order stable (docgen-manual.md files written for 2b must keep working): add Introduction/Package contents, Browser compatibility (MANUAL slot - TemplateMonster requires cross-browser compatibility to be declared in description and documentation), Components, Configuration, Troubleshooting; scaffold hints and the coverage counter generalise to N sections; sections without data stay out unless the profile asks for them.",
+          "description": "Effort S. Backward-compat test: the sample-project's docgen-manual.md renders identically for its nine sections.",
+          "rule_ref": "ChatGPT report 6.6 (14-section structure), TM-IR",
+          "dependencies": [
+            {
+              "issue_id": "docgen-m18",
+              "file": "doc_generator.py",
+              "description": "Installation/Package contents"
+            },
+            {
+              "issue_id": "docgen-m19",
+              "file": "doc_generator.py",
+              "description": "Customization"
+            },
+            {
+              "issue_id": "docgen-m20",
+              "file": "doc_generator.py",
+              "description": "Components/Configuration/Troubleshooting"
+            },
+            {
+              "issue_id": "docgen-m21",
+              "file": "doc_generator.py",
+              "description": "renderer"
+            }
+          ],
+          "effort": "S",
+          "milestone": "M3",
+          "status": "skipped",
+          "outcome_note": "deferred: the nine sections keep their order; Troubleshooting is added only when there are risks to report"
+        },
+        {
+          "id": "docgen-m16",
+          "category": "CODE_MANUAL",
+          "severity": "HIGH",
+          "change_type": "ADD",
+          "location": {
+            "lines": {
+              "start": 2817,
+              "end": 2831
+            },
+            "context": "def build_file_card_html(path: str, info: HtmlInfo, edges: list, all_paths: set, linkable: set) -> str:",
+            "scope": "new Symbol index + CSS/JS Reference + Assets sections; DOC_JS search (2417-2445)"
+          },
+          "current": "Navigation is file-level: the sidebar search filters file names only (li[data-name]); there is no index of selectors, custom properties, functions or ids, no jump-to-line and no content search.",
+          "expected": "Project-wide Symbol index (HTML ids/landmarks/forms; CSS selectors and custom properties with defined-in contexts and usage counts; JS functions/classes/events) with line anchors (m11) and client-side search over symbols; 'CSS Reference' (tokens grouped colour/typography/spacing/other), 'JS Reference' and 'Assets' (images/fonts/icons: path, size, exists, referenced-by) sections in the Code Manual sidebar.",
+          "description": "Effort L. Purely additive: the data is already parsed once per file (README architecture principle), the index is a view over the Info objects.",
+          "rule_ref": "ChatGPT report 6.5 (Component/CSS/JS Reference, Source Explorer)",
+          "dependencies": [
+            {
+              "issue_id": "docgen-m02",
+              "file": "doc_generator.py",
+              "description": "inline symbols"
+            },
+            {
+              "issue_id": "docgen-m05",
+              "file": "doc_generator.py",
+              "description": "token definitions/contexts"
+            },
+            {
+              "issue_id": "docgen-m11",
+              "file": "doc_generator.py",
+              "description": "line anchors"
+            },
+            {
+              "issue_id": "docgen-m27",
+              "file": "doc_generator.py",
+              "description": "search UI accessibility"
+            }
+          ],
+          "effort": "L",
+          "milestone": "M3",
+          "status": "skipped",
+          "outcome_note": "deferred: symbol index, CSS/JS reference and Assets sections"
+        },
+        {
+          "id": "docgen-m17",
+          "category": "CODE_MANUAL",
+          "severity": "MEDIUM",
+          "change_type": "ADD",
+          "location": {
+            "lines": {
+              "start": 2802,
+              "end": 2807
+            },
+            "context": "if info.comments:",
+            "scope": "_struct_panel_html() comments block; new structured-comment parser"
+          },
+          "current": "HTML comments are dumped as text. The AuraPhone source documents components with a structured comment convention ('Plain-language note' / Type / Does / Connected to / Why / Watch for), visible in E4 only as 160-character fragments; the tool cannot use it (the ChatGPT report assumed it could).",
+          "expected": "Opt-in parser for author-written structured comments (the observed Type/Does/Connected to/Why/Watch for blocks plus optional @component/@description/@dependencies/@events tags) -> Component Explorer (name, type, location with line anchor, hooks, connections) under a new badge 'FROM SOURCE COMMENTS' (author-provided, not verified); never inferred from structure.",
+          "description": "Effort M. BLOCKED on a sample: the grammar is known only from truncated fragments in E4 - need the real source or the author's convention (decision D6). Build against the sample-project plus a synthetic fixture until then.",
+          "rule_ref": "audit E4; corrects ChatGPT report 2.6",
+          "dependencies": [
+            {
+              "issue_id": "docgen-m10",
+              "file": "doc_generator.py",
+              "description": "comments must be available in full"
+            },
+            {
+              "issue_id": "docgen-m11",
+              "file": "doc_generator.py",
+              "description": "components link to line anchors"
+            },
+            {
+              "issue_id": "docgen-m20",
+              "file": "doc_generator.py",
+              "description": "Components section of the User Manual"
+            },
+            {
+              "issue_id": "docgen-m22",
+              "file": "doc_generator.py",
+              "description": "new section"
+            }
+          ],
+          "effort": "M",
+          "milestone": "M3",
+          "status": "done",
+          "outcome_note": "partial: the author's own Type/Does/Connected to/Why/Watch for notes are parsed and shown (FROM SOURCE COMMENTS); no component index"
+        },
+        {
+          "id": "docgen-m18",
+          "category": "USER_MANUAL",
+          "severity": "HIGH",
+          "change_type": "REPLACE",
+          "location": {
+            "lines": {
+              "start": 3568,
+              "end": 3589
+            },
+            "context": "# 3. Getting started -----------------------------------------------",
+            "scope": "build_user_manual(): Getting started (3568-3589) and Project structure (3591-3603)"
+          },
+          "current": "Getting started says 'open index.html directly in a browser' whenever there is no package.json, even for pages with root-relative URLs, fetch()/XHR calls, ES modules or file:/// paths that do not work from file://. 'Project structure' is a bare file count per folder.",
+          "expected": "Installation/Getting started derived from evidence: root-relative URLs, fetch/XHR (JsInfo.network_calls), type=module scripts, <form action> or <base> -> INFERRED note 'needs a local web server' with neutral commands (for example python3 -m http.server) and the triggering evidence linked to code; hosting checklist (upload the folder as-is, keep relative structure, root-path caveat, http:// assets on HTTPS pages). Package contents: each top-level folder with a purpose hint from conventional names (css/, js/, img/, fonts/, vendor/ ...), tagged INFERRED.",
+          "description": "Effort M. Static signals only: the text says 'can fail', never 'will fail'.",
+          "rule_ref": "ChatGPT report 4.3, 4.4 A/B; TM-IR (installation instructions, server requirements)",
+          "dependencies": [
+            {
+              "issue_id": "docgen-m02",
+              "file": "doc_generator.py",
+              "description": "inline scripts' network calls"
+            },
+            {
+              "issue_id": "docgen-m04",
+              "file": "doc_generator.py",
+              "description": "root-relative / file: classification"
+            },
+            {
+              "issue_id": "docgen-m07",
+              "file": "doc_generator.py",
+              "description": "libraries to mention"
+            },
+            {
+              "issue_id": "docgen-m22",
+              "file": "doc_generator.py",
+              "description": "section set"
+            }
+          ],
+          "effort": "M",
+          "milestone": "M3",
+          "status": "done"
+        },
+        {
+          "id": "docgen-m19",
+          "category": "USER_MANUAL",
+          "severity": "HIGH",
+          "change_type": "ADD",
+          "location": {
+            "lines": {
+              "start": 3605,
+              "end": 3616
+            },
+            "context": "# 5. Customization -------------------------------------------------",
+            "scope": "build_user_manual(): Customization"
+          },
+          "current": "Customization = a flat table of custom properties from .css files only, or a negative sentence. No fonts, logo/image guidance, colours by role, or 'where exactly to edit' pointers.",
+          "expected": "Customization guide built only from confirmed facts: tokens grouped (colours / typography / spacing / other) with value, context (:root / @media), used-by count and a line-anchored 'where to change'; fonts (from @font-face, Google Fonts families, local font files); logo/image candidates (img inside header/nav/footer, [class*=logo], favicon) as INFERRED; palette from CSS including inline. Edit steps name the file, block and lines taken from the model; the generator never invents a variable.",
+          "description": "Effort M. Serves the TemplateMonster requirement 'modification guidelines ... with screenshots' (TM-IR); screenshots come from docgen-manual.md images (m21), not from automatic capture.",
+          "rule_ref": "ChatGPT report 6.6 (automatic customization instructions, only on confirmed data); TM-IR",
+          "dependencies": [
+            {
+              "issue_id": "docgen-m02",
+              "file": "doc_generator.py",
+              "description": "inline tokens"
+            },
+            {
+              "issue_id": "docgen-m05",
+              "file": "doc_generator.py",
+              "description": "token contexts"
+            },
+            {
+              "issue_id": "docgen-m11",
+              "file": "doc_generator.py",
+              "description": "line anchors"
+            },
+            {
+              "issue_id": "docgen-m22",
+              "file": "doc_generator.py",
+              "description": "section set"
+            }
+          ],
+          "effort": "M",
+          "milestone": "M3",
+          "status": "done"
+        },
+        {
+          "id": "docgen-m20",
+          "category": "USER_MANUAL",
+          "severity": "HIGH",
+          "change_type": "ADD",
+          "location": {
+            "lines": {
+              "start": 3660,
+              "end": 3664
+            },
+            "context": "# 7. FAQ -----------------------------------------------------------",
+            "scope": "build_user_manual(): new Components / Configuration / Troubleshooting sections before FAQ"
+          },
+          "current": "The nine fixed sections have no Components, Configuration or Troubleshooting content; risks the analysis already sees (file:/// paths, missing local scripts such as Offsetter.js, CDN dependence, placeholder domains, forms without a real action) never reach the buyer-facing manual.",
+          "expected": "New sections: Components (from m16/m17); Configuration (forms: action/method/fields with flags for empty action, '#', mailto:, third-party endpoints; embedded maps/iframes; analytics/tag scripts; placeholder detection: example.com, lorem ipsum, your-domain, YOUR_API_KEY); Troubleshooting (symptom -> likely cause [INFERRED] -> how to check -> linked finding id) generated from detected risks only.",
+          "description": "Effort M. Buyer-facing wording only; author-facing severity stays in the Quality/Marketplace report (m25), which is never embedded in the buyer documentation.",
+          "rule_ref": "ChatGPT report 4.4 D/E/F, TM-IR (contact-form configuration, plugin information)",
+          "dependencies": [
+            {
+              "issue_id": "docgen-m04",
+              "file": "doc_generator.py",
+              "description": "path classes drive Troubleshooting rows"
+            },
+            {
+              "issue_id": "docgen-m13",
+              "file": "doc_generator.py",
+              "description": "rows link to finding ids"
+            },
+            {
+              "issue_id": "docgen-m17",
+              "file": "doc_generator.py",
+              "description": "component data"
+            },
+            {
+              "issue_id": "docgen-m22",
+              "file": "doc_generator.py",
+              "description": "section set"
+            }
+          ],
+          "effort": "M",
+          "milestone": "M3",
+          "status": "done",
+          "outcome_note": "partial: Troubleshooting from detected risks only; Components and Configuration sections deferred"
+        },
+        {
+          "id": "docgen-m23",
+          "category": "QUALITY_RULES",
+          "severity": "HIGH",
+          "change_type": "ADD",
+          "location": {
+            "lines": {
+              "start": 656,
+              "end": 659
+            },
+            "context": "if tag == \"meta\":",
+            "scope": "_HTMLAnalyzer meta/link/heading/img/control capture (656-738); HtmlInfo (186-210); stats images_no_alt (1768-1774); meta rows (2743-2749)"
+          },
+          "current": "Beyond 'images without alt' there are no markup diagnostics. E4's own data shows what is missed: headings jump h1->h5, h3->h5, h3->h6 and h4 never appears (three level jumps in 38 headings); icon-font ligature text ('monitor Display', 'photo_camera Camera') is captured into heading text; alt='' (valid, decorative) counts as 'missing alt'; the meta table has only title/lang/description/DOCTYPE/word count; canonical/Open Graph/Twitter tags are NOT detected (the ChatGPT report mistook an author's HTML comment for detection).",
+          "expected": "Rule pack on the existing single-pass parser: heading outline (skips, missing/multiple h1, empty headings); icon-ligature text in accessible names (known classes material-symbols*/material-icons*/fa-*) -> suggest aria-hidden; alt semantics (missing vs empty-decorative vs src=''); controls/buttons/links without accessible name; form controls without label; duplicate ids; aria-labelledby/-describedby/for targets exist; landmarks; meta/SEO table (charset, viewport, canonical, robots, favicon, theme-color, og:*, twitter:*) with placeholder detection. All emitted as Findings with confidence; fixed wording: 'automated checks cover part of WCAG; not a conformance claim'.",
+          "description": "Effort M. Static only (axe-core needs Node plus a browser, which violates stdlib/offline; it can come later as an optional adapter).",
+          "rule_ref": "audit E4; ChatGPT report 2.5, 2.7, 5.4 (corrected: detection is new work)",
+          "dependencies": [
+            {
+              "issue_id": "docgen-m13",
+              "file": "doc_generator.py",
+              "description": "findings"
+            },
+            {
+              "issue_id": "docgen-m25",
+              "file": "doc_generator.py",
+              "description": "marketplace profile reuses these rules"
+            }
+          ],
+          "effort": "M",
+          "milestone": "M4",
+          "status": "done"
+        },
+        {
+          "id": "docgen-m24",
+          "category": "QUALITY_RULES",
+          "severity": "MEDIUM",
+          "change_type": "ADD",
+          "location": {
+            "lines": {
+              "start": 704,
+              "end": 715
+            },
+            "context": "if a.get(\"id\"):",
+            "scope": "_HTMLAnalyzer attribute capture (704-715) and link/script handling (661-678)"
+          },
+          "current": "No CSS/JS/asset hygiene checks, and the parser ignores style= attributes, rel/target on links, script position and indentation style.",
+          "expected": "Capture inline style= attributes, script position (head vs end of body, defer/async) and link rel/target; rules: inline CSS count (attributes and <style> blocks); !important count; id selectors; CSS banner/TOC comment presence; jQuery loaded from a CDN; leftover console.log/debugger/eval; target=_blank without rel; missing/duplicate/oversized assets; mixed tabs/spaces per file; external stock-image hosts -> 'verify licence' (not a legal claim).",
+          "description": "Effort M. The machine-checkable subset of TM-IR (inline CSS prohibited, avoid !important, CSS documented with a TOC, local jQuery, JS at the bottom, consistent indentation).",
+          "rule_ref": "TM-IR; ChatGPT report 2.8, 5.3",
+          "dependencies": [
+            {
+              "issue_id": "docgen-m04",
+              "file": "doc_generator.py",
+              "description": "asset path classes"
+            },
+            {
+              "issue_id": "docgen-m07",
+              "file": "doc_generator.py",
+              "description": "CDN jQuery detection uses the inventory"
+            },
+            {
+              "issue_id": "docgen-m13",
+              "file": "doc_generator.py",
+              "description": "findings"
+            },
+            {
+              "issue_id": "docgen-m25",
+              "file": "doc_generator.py",
+              "description": "marketplace profile"
+            }
+          ],
+          "effort": "M",
+          "milestone": "M4",
+          "status": "done"
+        },
+        {
+          "id": "docgen-m25",
+          "category": "MARKETPLACE",
+          "severity": "HIGH",
+          "change_type": "ADD",
+          "location": {
+            "lines": {
+              "start": 3938,
+              "end": 3958
+            },
+            "context": "parser.add_argument(\"project_dir\", help=\"Path to the root of the frontend project\")",
+            "scope": "new --profile flag and rule-pack data; separate author-only report writer"
+          },
+          "current": "No notion of a target marketplace. The ChatGPT report's TemplateMonster section is partly unverified and one claim (archive layout Documentation/Sources/Demo/README/LICENSE) differs from the official HTML-template layout.",
+          "expected": "--profile templatemonster-html: a versioned, data-driven rule pack; each rule = {id, text, source_url, source_modified, checked_on 2026-11-02, automation auto|partial|manual}. Verified sources: TM-IR (modified 2024-04-12): inline CSS prohibited; no hard-coded scripts/styles; avoid !important; CSS in titled blocks with TOC; source CSS/JS in the archive (minify only the demo); local jQuery not CDN; valid HTML; JS at the bottom; consistent indentation; no console errors; third-party plugins included in the archive and described; commercial images -> placeholders; cross-browser compatibility declared in description and documentation; responsive; contact form works; documentation must cover installation, server requirements, plugin information, a modification guide with screenshots incl. contact-form setup, dated updates, disclosure of paid plugins/fonts/keys; exclusions: personal links, one documentation for all products, non-HTML documentation. TM-AR (modified 2021-06-17): HTML-template archive = /Documentation (HTML), optional /PSD, /themename.zip. TM-FAQ (modified 2026-05-19): since 2026-01-01 no bulk new HTML-template/landing submissions, individual review via marketplace@templatemonster.com. Output is a SEPARATE author-only report (*.marketplace-report.html + .json), never part of the buyer documentation; non-automatable items are 'MANUAL REVIEW'; no scores, no acceptance promise.",
+          "description": "Effort M (data) + L (report). Rules are data so they can be re-verified and replaced (an Envato pack can follow; the earlier 2b map cites an Envato/TemplateMonster requirements note that is not in the archive - decision D6).",
+          "rule_ref": "TM-IR, TM-AR, TM-FAQ (fetched 2026-11-02); ChatGPT report 4 and 6.8 (corrected)",
+          "dependencies": [
+            {
+              "issue_id": "docgen-m13",
+              "file": "doc_generator.py",
+              "description": "rules emit findings"
+            },
+            {
+              "issue_id": "docgen-m22",
+              "file": "doc_generator.py",
+              "description": "required documentation sections"
+            },
+            {
+              "issue_id": "docgen-m23",
+              "file": "doc_generator.py",
+              "description": "markup/SEO rules"
+            },
+            {
+              "issue_id": "docgen-m24",
+              "file": "doc_generator.py",
+              "description": "CSS/JS/asset rules"
+            },
+            {
+              "issue_id": "docgen-m26",
+              "file": "doc_generator.py",
+              "description": "archive validation"
+            }
+          ],
+          "effort": "L",
+          "milestone": "M5",
+          "status": "done"
+        },
+        {
+          "id": "docgen-m26",
+          "category": "MARKETPLACE",
+          "severity": "MEDIUM",
+          "change_type": "ADD",
+          "location": {
+            "lines": {
+              "start": 4023,
+              "end": 4025
+            },
+            "context": "out_path = Path(args.output).resolve()",
+            "scope": "main(): after the HTML is written; new --build-package / --check-archive flags"
+          },
+          "current": "main() always writes one HTML file; there is no notion of a delivery package or archive validation.",
+          "expected": "--build-package OUT_DIR creates <Product>/Documentation/index.html (+ assets) and checks an existing folder/zip against the official HTML-template layout: Documentation is HTML (PDF/TXT/XML flagged), <themename>.zip present, optional PSD/, readme.txt for credits/licensing; documentation checks: update date present, no personal/other-marketplace links, product-specific title. Default is a dry run (report only); the tool never zips the product unless asked.",
+          "description": "Effort M. Layout source: TM-AR. PDF export is deliberately NOT built: TM asks for HTML documentation (TM-IR).",
+          "rule_ref": "TM-AR, TM-IR; corrects ChatGPT report 4.6 and 6.9",
+          "dependencies": [
+            {
+              "issue_id": "docgen-m25",
+              "file": "doc_generator.py",
+              "description": "profile flag and rule data"
+            }
+          ],
+          "effort": "M",
+          "milestone": "M5",
+          "status": "done"
+        },
+        {
+          "id": "docgen-m27",
+          "category": "DOC_UI",
+          "severity": "MEDIUM",
+          "change_type": "REPLACE",
+          "location": {
+            "lines": {
+              "start": 2506,
+              "end": 2531
+            },
+            "context": "var toggle = document.getElementById(\"sidebar-toggle\");",
+            "scope": "DOC_JS mobile menu (2501-2531); CSS .manual-radio (2060), @media print (2394); hamburger markup (3768); coverage bar (3724)"
+          },
+          "current": "Manual-switch radios are visually hidden (opacity:0; pointer-events:none) but stay focusable, and no :focus-visible style reaches their labels. The hamburger has no aria-expanded/aria-controls, no Escape handling, no focus management; the coverage-bar segments rely on colour (the badges themselves carry text labels - verified). @media print exists but has no cover/TOC/page numbers and does not expand collapsed regions.",
+          "expected": "Visible focus on the switch labels via :has(...:focus-visible); drawer: aria-expanded/-controls, Esc closes, focus moves into the drawer and back to the button, inert background while open; text alternatives for coverage segments; print: cover + TOC, page breaks before sections, expanded regions, pre-wrap code; search extended to symbols (m16).",
+          "description": "Effort M. No browser is available in this environment: verify by generated-structure tests plus a manual keyboard checklist.",
+          "rule_ref": "ChatGPT report 3 (interface notes), partly corrected (colour is not the only status cue for badges)",
+          "dependencies": [
+            {
+              "issue_id": "docgen-m16",
+              "file": "doc_generator.py",
+              "description": "search covers symbols"
+            }
+          ],
+          "effort": "M",
+          "milestone": "M6",
+          "status": "done",
+          "outcome_note": "partial: visible focus on the manual switch, drawer aria-expanded/Escape/focus return; print stylesheet deferred"
+        },
+        {
+          "id": "docgen-m29",
+          "category": "QA_HARNESS",
+          "severity": "MEDIUM",
+          "change_type": "ADD",
+          "location": {
+            "lines": {
+              "start": 3933,
+              "end": 3933
+            },
+            "context": "def main(argv=None) -> int:",
+            "scope": "tests/ acceptance matrix, performance budget, compatibility gates"
+          },
+          "current": "No acceptance matrix, performance budget or compatibility gate. Only syntax-level Python 3.9 compatibility could be checked here (ast.parse feature_version=(3,9) passes); no other interpreter is installed.",
+          "expected": "Add fixtures F5 (~600 KB single HTML, ~5k lines; E5 baseline: build 0.14 s, full-source highlight 0.24 s -> budget: total <= 3 s, output <= 8 MB), F6 multi-page, F7 marketplace-like template (Documentation/, vendor/, theme-zip layout) and graceful-degradation fixtures (React/Vue/PHP/Tailwind) that assert the stated LIMITATION text, not support. Golden = --json snapshots (not whole-HTML bytes). Gates: stdlib-only imports, ast.parse feature_version 3.9, no network calls, determinism (two runs equal after timestamp mask), tools/sync.py --check.",
+          "description": "Effort M. Final acceptance for 2c: reruns every fixture and compares to the M0 baseline with a reviewed diff.",
+          "rule_ref": "ChatGPT report 11 (test matrix), trimmed to what stdlib can honour; audit E5",
+          "dependencies": [
+            {
+              "issue_id": "docgen-m01",
+              "file": "doc_generator.py",
+              "description": "extends the M0 harness"
+            },
+            {
+              "issue_id": "docgen-m14",
+              "file": "doc_generator.py",
+              "description": "golden snapshots use --json"
+            }
+          ],
+          "effort": "M",
+          "milestone": "M6",
+          "status": "done"
+        },
+        {
+          "id": "docgen-m28",
+          "category": "DIST_SYNC",
+          "severity": "MEDIUM",
+          "change_type": "ADD",
+          "location": {
+            "lines": {
+              "start": 43,
+              "end": 43
+            },
+            "context": "VERSION = \"1.0.0\"",
+            "scope": "tools/sync.py (new); VERSION (43); README/SKILL.md/references/evals; example-documentation.html"
+          },
+          "current": "Four copies of one script (cli, skill/scripts, the .skill package, the block embedded in docgenerator-standalone-skill.md) are kept in sync by hand. In 2b they are byte-identical (md5 e3e4479d... x3; the standalone block matches) but the docgenerator skill preinstalled in this sandbox is a different, older build (3262 lines) with the same VERSION '1.0.0', so VERSION cannot detect drift (the README says it can). limitations.md does not disclose the blind spots found here (inline CSS/JS, framework CSS, root-relative paths, vendor folders).",
+          "expected": "tools/sync.py (canonical -> skill/scripts -> standalone md -> .skill -> bundle zip -> documentMaker-2c.zip) with --check used by tests; VERSION bumped (1.1.0) and a content-hash BUILD id printed in the generated footer and in --json; README, architecture, limitations, output-guide, customization, SKILL.md and evals updated for every behaviour change; tool CHANGELOG; example-documentation.html regenerated.",
+          "description": "Effort M. Executed last, after M1-M5 are green.",
+          "rule_ref": "audit (md5 + line-count comparison); not mentioned in the ChatGPT report",
+          "dependencies": [
+            {
+              "issue_id": "docgen-m29",
+              "file": "doc_generator.py",
+              "description": "acceptance gates run sync --check"
+            }
+          ],
+          "effort": "M",
+          "milestone": "M6",
+          "status": "done"
+        }
+      ]
+    }
+  ]
+}
