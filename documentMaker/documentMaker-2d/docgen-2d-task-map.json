@@ -1,0 +1,462 @@
+{
+ "meta": {
+  "total_issues": 12,
+  "guide_version": "docgen-2d-fix-1 (defect report docgenerator-fix-instruction.json, DOCGEN-FIX-001, schema docgenerator-fix-instruction/1.0; checked against documentMaker-2c)",
+  "source_archive": "documentMaker-2c.zip (doc_generator.py v1.1.0, 5730 lines, sha256 e443c182d6f1277d40653a05efb0818587a92c6c4ff0fb44a1dd2bd17ffcab2f)",
+  "target_archive": "documentMaker-2d.zip (doc_generator.py v1.1.1, 5735 lines, sha256 f005644e3f4e5ec123ded4007d475eb871a79d00b98742ad86c3cc9bd3c9e102)",
+  "plan_only": false,
+  "severity_counts": {
+   "HIGH": 5,
+   "MEDIUM": 2,
+   "LOW": 5
+  },
+  "evidence": {
+   "E1": "unmodified 2c, fixture = index.html, css/app.css, js/app.js, README.md, package.json, 5 png, 1 woff2: generator --strict exits 0; headless Chromium 158.0.8127.107 reports the pageerror \"Cannot read properties of null (reading 'slice')\" and the Copy button stays 'Copy'",
+   "E2": "shipped 2c examples/example-documentation.html in Chromium: 2 page errors (load + reload), scrollspy 0/6 sections, mobile menu does not open; tree has 4 span.file-link and 6 a.file-link",
+   "E3": "baseline: the 35 existing tests pass on the unmodified 2c tree (2.8 s)",
+   "E4": "negative control: the new test module against the unmodified 2c script (DOCGEN_SCRIPT): 4 tests, FAILED (failures=2): test_plan_with_deep_analyze_zero and test_project_with_docs_config_and_assets, both with the original TypeError; the control and the markup-contract test pass",
+   "E5": "the three copies of doc_generator.py inside 2c are byte-identical (build e443c182d6f1, the build named in the report); the patch targets sit on the lines the report names (2852, 2853-2854, 2859, 43)",
+   "E6": "regenerating the 2c example with the unmodified generator reproduces the shipped page except the generated stamp (title 'Skylark — demo project', which differs from the README's)",
+   "E7": "operational platform: validate-plan pass for both batches; dry-run output equals the report's patches applied mechanically; domino search over 22 registered files found the derived copies, the version pin in test_features.py and the CHANGELOG heading",
+   "E8": "validate-post: batch_0001 17/18 and batch_0002 11/17 invariants pass. All 7 failures are anchored patterns (^ or $) written without (?m): the validator counts with re.finditer and no MULTILINE flag. Two anchored expected-0 invariants passed vacuously. The same conditions pass as corrected invariants in batch_0003 (10/10, including a control showing the standalone md's 6 separators) and by plain grep -c"
+  },
+  "milestones": {
+   "M1": {
+    "goal": "the page script survives tree nodes without a link; a regression test proves it",
+    "order": [
+     "docgen-2d-01",
+     "docgen-2d-02",
+     "docgen-2d-03",
+     "docgen-2d-05"
+    ]
+   },
+   "M2": {
+    "goal": "release metadata and the cascades of the version bump",
+    "order": [
+     "docgen-2d-04",
+     "docgen-2d-06",
+     "docgen-2d-07",
+     "docgen-2d-08",
+     "docgen-2d-09"
+    ]
+   },
+   "M3": {
+    "goal": "derived copies and the shipped example regenerated, never hand-edited",
+    "order": [
+     "docgen-2d-10",
+     "docgen-2d-11"
+    ]
+   },
+   "M4": {
+    "goal": "full archive",
+    "order": [
+     "docgen-2d-12"
+    ]
+   }
+  },
+  "invariants": [
+   "Python standard library only; syntax valid for Python 3.9",
+   "output stays ONE self-contained offline HTML file (no network needed to read it)",
+   "the tool never executes the documented project's code",
+   "two manuals + radio-based switcher keep working without JavaScript",
+   "tier names AUTO / INFERRED / TEMPLATE / FROM docgen-manual.md and their counters are unchanged",
+   "docgen-manual.md is never overwritten (exclusive-create) and hint comments are ignored",
+   "plan.json: every default is 1; partial or malformed plans degrade to 1; 2b plan files still render",
+   "existing CLI flags and exit codes keep their meaning (new flags are additive)",
+   "generation is deterministic apart from the timestamp",
+   "all distribution copies stay byte-identical (checked by tools/sync.py --check)",
+   "page scripts select only a.file-link[href^=\"#\"]; tree nodes without a card stay <span class=\"file-link\"> without href (markup contract unchanged)",
+   "derived artifacts (skill copy, standalone md, .skill, bundle zip, example page) are produced by tools/sync.py and the generator, never hand-edited"
+  ],
+  "out_of_scope": [
+   "F1: isolate independent page features (tree filter, expand/collapse, scrollspy, copy buttons, mobile menu) in separate try/catch calls (larger change, not tested in the report)",
+   "F2: document that --strict does not execute the page script (SKILL.md or references/limitations.md)",
+   "F3: install Playwright in CI so the browser tests run instead of being skipped",
+   "F4: non-deterministic order of two long lines (dependency-map SVG edges, JSDoc page chips) across PYTHONHASHSEED values; separate defect, the sample project's output is unaffected",
+   "running the suite on a real Python 3.9 interpreter (grammar checked with ast.parse feature_version=(3, 9))"
+  ],
+  "outcome": {
+   "date": "2026-12-09",
+   "release": "1.1.1",
+   "done": 12,
+   "skipped": 0,
+   "decisions_taken_by_the_assistant": {
+    "D1": "version bumped 1.1.0 -> 1.1.1 (optional FIX-3 of the report) so that 2d is distinguishable from 2c in the footer and in --json",
+    "D2": "release date 2026-12-09 in CHANGELOG and zip member timestamps",
+    "D3": "optional architecture note from the report included as its own descriptor",
+    "D4": "the report's test is adapted by one line: default script path ../doc_generator.py (CLI layout)",
+    "D5": "WHATS-NEW-2c.md and both older task maps kept as history; the defect report is shipped as a record",
+    "D6": "invariants written with ^/$ and no (?m) were wrong in batch_0001/0002; corrected in batch_0003, facts re-verified with grep"
+   },
+   "verification_before_assembly": {
+    "syntax": "py_compile + ast.parse(feature_version=(3, 9)) on doc_generator.py, the new test, test_features.py, sync.py; node --check on the page script",
+    "tests": "39 tests OK, 0 skipped (35 existing + 4 new); negative control against the unmodified 2c script: 2 failures as expected",
+    "sync": "tools/sync.py --check: in sync",
+    "example_in_chromium": "0 page errors, Copy -> 'Copied', scrollspy 6/6, mobile menu opens (2c example: 2 errors, 0/6, closed)",
+    "original_scenario": "README fixture with --strict: exit 0, page without errors, Copy -> 'Copied'",
+    "determinism": "two runs equal after masking the stamp; 12 hash seeds give one masked output for the sample project"
+   },
+   "operational_platform": {
+    "batches": {
+     "batch_0001": "fix + regression test (4 descriptors)",
+     "batch_0002": "release metadata (5 descriptors, 2 domino)",
+     "batch_0003": "corrected invariants (no descriptors)"
+    },
+    "validate_post": {
+     "batch_0001": {
+      "result": "fail",
+      "invariants": 18,
+      "pass": 17
+     },
+     "batch_0002": {
+      "result": "fail",
+      "invariants": 17,
+      "pass": 11
+     },
+     "batch_0003": {
+      "result": "pass",
+      "invariants": 10,
+      "pass": 10
+     }
+    }
+   }
+  }
+ },
+ "files": [
+  {
+   "file": "doc-generator-cli/doc_generator.py",
+   "issues": [
+    {
+     "id": "docgen-2d-01",
+     "category": "PAGE_SCRIPT",
+     "severity": "HIGH",
+     "change_type": "REPLACE",
+     "location": {
+      "lines": {
+       "start": 2852,
+       "end": 2852
+      },
+      "context": "var fileLinks = Array.prototype.slice.call(document.querySelectorAll(\".tree .file-link\"));",
+      "scope": "DOC_JS scrollspy block"
+     },
+     "current": "DOC_JS scrollspy selects every '.tree .file-link'. Tree nodes for files without an analysis card (README, config, assets, html/css/js with deep_analyze 0) are <span class=\"file-link\"> without href, so the later getAttribute(\"href\").slice(1) throws 'Cannot read properties of null (reading 'slice')' while the page loads; every feature set up after the scrollspy block (copy buttons, mobile menu) never starts (E1, E2).",
+     "expected": "Select only in-page links: document.querySelectorAll('.tree a.file-link[href^=\"#\"]'). The producer _leaf_node_html(), the DOC_CSS '.tree .file-link' rules and the click-handler selector stay unchanged (protected zones in the platform batch).",
+     "status": "done",
+     "milestone": "M1",
+     "outcome_note": "Applied (batch_0001/d0001). Chromium: no page errors, Copy -> 'Copied', scrollspy lands on a section inside its observation band for 6/6 sections of the example (2c: 0/6)."
+    },
+    {
+     "id": "docgen-2d-02",
+     "category": "PAGE_SCRIPT",
+     "severity": "MEDIUM",
+     "change_type": "REPLACE",
+     "location": {
+      "lines": {
+       "start": 2853,
+       "end": 2854
+      },
+      "context": "var sections = fileLinks"
+     },
+     "current": ".map(function (a) { return document.getElementById(a.getAttribute(\"href\").slice(1)); }) reads href without a null guard.",
+     "expected": "Local helper targetId(a) returns the id behind '#', or '' when href is missing or not an in-page link; the map uses it.",
+     "status": "done",
+     "milestone": "M1",
+     "outcome_note": "Applied (batch_0001/d0002). Defence in depth: docgen-2d-01 already prevents the failure for matched anchors."
+    },
+    {
+     "id": "docgen-2d-03",
+     "category": "PAGE_SCRIPT",
+     "severity": "MEDIUM",
+     "change_type": "REPLACE",
+     "location": {
+      "lines": {
+       "start": 2859,
+       "end": 2859
+      },
+      "context": "byId[a.getAttribute(\"href\").slice(1)] = a;"
+     },
+     "current": "The byId index repeats the unguarded read.",
+     "expected": "Use targetId(a) and skip empty ids. Must be applied with docgen-2d-02 (platform depends_on; invariants: helper defined once, used twice).",
+     "status": "done",
+     "dependencies": [
+      {
+       "issue_id": "docgen-2d-02",
+       "reason": "uses the targetId() helper defined there"
+      }
+     ],
+     "milestone": "M1",
+     "outcome_note": "Applied (batch_0001/d0003) after d0002."
+    },
+    {
+     "id": "docgen-2d-04",
+     "category": "RELEASE_META",
+     "severity": "LOW",
+     "change_type": "REPLACE",
+     "location": {
+      "lines": {
+       "start": 43,
+       "end": 43
+      },
+      "context": "VERSION = \"1.1.0\""
+     },
+     "current": "VERSION is \"1.1.0\"; a fixed generator would be indistinguishable from 2c in the footer and in --json (tool.version).",
+     "expected": "VERSION = \"1.1.1\"; tool.build is the sha256 prefix of the script (f005644e3f4e).",
+     "status": "done",
+     "milestone": "M2",
+     "outcome_note": "Applied (batch_0002/d0001). --json now reports version 1.1.1, build f005644e3f4e = sha256[:12] of the script."
+    }
+   ]
+  },
+  {
+   "file": "doc-generator-cli/tests/test_nonlinkable_tree_nodes.py",
+   "issues": [
+    {
+     "id": "docgen-2d-05",
+     "category": "QA_HARNESS",
+     "severity": "HIGH",
+     "change_type": "ADD",
+     "location": {
+      "lines": {
+       "start": 1,
+       "end": 173
+      },
+      "context": "Regression tests: sidebar-tree nodes without an analysis card must not break the page script.",
+      "scope": "new file"
+     },
+     "current": "No test loads a generated page in a browser, and --strict never runs the page script, so the fault shipped in 1.1.0.",
+     "expected": "tests/test_nonlinkable_tree_nodes.py: 1 markup-contract test (anchors carry '#...' hrefs, other nodes none) + 3 headless-Chromium tests (control with only linkable files; README/config/assets; plan with deep_analyze 0) asserting no page errors, Copy -> 'Copied', mobile menu opens. Skipped when Playwright is missing. One deviation from the report: the default script path is ../doc_generator.py (CLI layout), not ../scripts/doc_generator.py.",
+     "status": "done",
+     "milestone": "M1",
+     "outcome_note": "Created (batch_0001/d0004). Full suite 39 tests OK, 0 skipped. Negative control against the unmodified 2c script: 4 tests, 2 failures with the original TypeError (E4)."
+    }
+   ]
+  },
+  {
+   "file": "doc-generator-cli/tests/test_features.py",
+   "issues": [
+    {
+     "id": "docgen-2d-06",
+     "category": "QA_HARNESS",
+     "severity": "LOW",
+     "change_type": "REPLACE",
+     "location": {
+      "lines": {
+       "start": 245,
+       "end": 246
+      },
+      "context": "def test_version_is_1_1_0(self):"
+     },
+     "current": "test_version_is_1_1_0 asserts dg().VERSION == \"1.1.0\" (method name and value).",
+     "expected": "Rename to test_version_is_1_1_1 and assert \"1.1.1\".",
+     "status": "done",
+     "dependencies": [
+      {
+       "issue_id": "docgen-2d-04",
+       "reason": "the test pins VERSION"
+      }
+     ],
+     "milestone": "M2",
+     "outcome_note": "Applied (batch_0002/d0004) as a domino of docgen-2d-04, found by the platform's mechanical search for the old version."
+    }
+   ]
+  },
+  {
+   "file": "CHANGELOG.md",
+   "issues": [
+    {
+     "id": "docgen-2d-07",
+     "category": "RELEASE_META",
+     "severity": "LOW",
+     "change_type": "ADD",
+     "location": {
+      "lines": {
+       "start": 3,
+       "end": 18
+      },
+      "context": "## 1.1.1 - 2026-12-09",
+      "scope": "inserted after line 2"
+     },
+     "current": "tools/sync.py --check requires a '## <VERSION>' entry in CHANGELOG.md; the newest entry is 1.1.0.",
+     "expected": "New entry above 1.1.0: the fix, why --strict missed it, the new tests, the regenerated example, and that 1.1.0 documents stay faulty until regenerated.",
+     "status": "done",
+     "dependencies": [
+      {
+       "issue_id": "docgen-2d-04",
+       "reason": "sync.py --check ties the VERSION constant to a CHANGELOG heading"
+      }
+     ],
+     "milestone": "M2",
+     "outcome_note": "Applied (batch_0002/d0005). sync.py --check passes."
+    }
+   ]
+  },
+  {
+   "file": "tools/sync.py",
+   "issues": [
+    {
+     "id": "docgen-2d-08",
+     "category": "RELEASE_META",
+     "severity": "LOW",
+     "change_type": "REPLACE",
+     "location": {
+      "lines": {
+       "start": 32,
+       "end": 32
+      },
+      "context": "STAMP = (2026, 12, 6, 12, 0, 0)"
+     },
+     "current": "STAMP is the fixed member timestamp of every zip (2026-12-06 12:00).",
+     "expected": "2026-12-09 12:00, so archive member dates match the release.",
+     "status": "done",
+     "milestone": "M2",
+     "outcome_note": "Applied (batch_0002/d0002). Cosmetic: --check does not read it."
+    }
+   ]
+  },
+  {
+   "file": "docgenerator.skill/references/architecture.md",
+   "issues": [
+    {
+     "id": "docgen-2d-09",
+     "category": "DOCS",
+     "severity": "LOW",
+     "change_type": "ADD",
+     "location": {
+      "lines": {
+       "start": 160,
+       "end": 168
+      },
+      "context": "never every `.file-link`",
+      "scope": "inserted after the page-scripts paragraph"
+     },
+     "current": "references/architecture.md describes the page scripts but not the contract between the tree markup and them.",
+     "expected": "Short paragraph: nodes without a card are <span class=\"file-link\"> without href; scripts select a.file-link[href^=\"#\"]; --strict does not run the page script; a browser test covers it. No '---' lines (tools/sync.py splits the standalone file on them).",
+     "status": "done",
+     "milestone": "M2",
+     "outcome_note": "Applied (batch_0002/d0003); the standalone md carries it after sync (control: its 6 separators are intact)."
+    }
+   ]
+  },
+  {
+   "file": "derived: tools/sync.py outputs",
+   "issues": [
+    {
+     "id": "docgen-2d-10",
+     "category": "DIST_SYNC",
+     "severity": "HIGH",
+     "change_type": "REPLACE",
+     "location": {
+      "lines": {
+       "start": 1,
+       "end": 5735
+      },
+      "context": "VERSION = \"1.1.1\"",
+      "scope": "docgenerator.skill/scripts/doc_generator.py, docgenerator-standalone-skill.md, docgenerator.skill.skill, docgenerator-bundle.zip"
+     },
+     "current": "The defect and the old version live in 3 more places besides the canonical script: the skill copy, the standalone md (two copies in the 2c archive), the packaged .skill and the bundle zip.",
+     "expected": "Never hand-edited (project constraints in the platform): tools/sync.py copies the canonical script, reassembles the standalone md and rebuilds .skill and bundle; sync.py --check passes.",
+     "status": "done",
+     "dependencies": [
+      {
+       "issue_id": "docgen-2d-01",
+       "reason": "propagates the fix"
+      },
+      {
+       "issue_id": "docgen-2d-02",
+       "reason": "propagates the fix"
+      },
+      {
+       "issue_id": "docgen-2d-03",
+       "reason": "propagates the fix"
+      },
+      {
+       "issue_id": "docgen-2d-04",
+       "reason": "propagates the version"
+      },
+      {
+       "issue_id": "docgen-2d-09",
+       "reason": "standalone md embeds the reference"
+      }
+     ],
+     "milestone": "M3",
+     "outcome_note": "tools/sync.py run; sync.py --check: 'in sync'; script copies identical (sha256 f005644e3f4e5ec1...)."
+    }
+   ]
+  },
+  {
+   "file": "doc-generator-cli/examples/example-documentation.html",
+   "issues": [
+    {
+     "id": "docgen-2d-11",
+     "category": "EXAMPLE_OUTPUT",
+     "severity": "HIGH",
+     "change_type": "REPLACE",
+     "location": {
+      "lines": {
+       "start": 1,
+       "end": 1123
+      },
+      "context": "Documentation generated automatically by doc_generator.py v1.1.1"
+     },
+     "current": "examples/example-documentation.html (sample project with a README) carried the defect: 2 page errors, scrollspy 0/6, mobile menu stays closed, footer v1.1.0 (E2).",
+     "expected": "Regenerated by the fixed generator with the command that produced the original (--title \"Skylark — demo project\"); diff to the 2c page limited to the generated stamp, the footer and the 3 patched script spots (-5/+10).",
+     "status": "done",
+     "dependencies": [
+      {
+       "issue_id": "docgen-2d-01",
+       "reason": "output inlines the fixed script"
+      },
+      {
+       "issue_id": "docgen-2d-02",
+       "reason": "output inlines the fixed script"
+      },
+      {
+       "issue_id": "docgen-2d-03",
+       "reason": "output inlines the fixed script"
+      },
+      {
+       "issue_id": "docgen-2d-04",
+       "reason": "footer shows the tool version"
+      }
+     ],
+     "milestone": "M3",
+     "outcome_note": "Regenerated; diff exactly -5/+10; Chromium: 0 page errors, scrollspy 6/6, mobile menu opens; masked output identical across 12 PYTHONHASHSEED values."
+    }
+   ]
+  },
+  {
+   "file": "documentMaker-2d.zip",
+   "issues": [
+    {
+     "id": "docgen-2d-12",
+     "category": "DIST_SYNC",
+     "severity": "HIGH",
+     "change_type": "ADD",
+     "location": {
+      "lines": {
+       "start": 1,
+       "end": 1
+      },
+      "context": "documentMaker-2d.zip",
+      "scope": "outer archive"
+     },
+     "current": "documentMaker-2c.zip ships the defect in every copy.",
+     "expected": "documentMaker-2d.zip with the layout of 2c plus docgen-2d-task-map.json, WHATS-NEW-2d.md and docgenerator-fix-instruction.json; history files kept.",
+     "status": "done",
+     "dependencies": [
+      {
+       "issue_id": "docgen-2d-10",
+       "reason": "archive embeds the synced copies"
+      },
+      {
+       "issue_id": "docgen-2d-11",
+       "reason": "bundle embeds the regenerated example"
+      }
+     ],
+     "milestone": "M4",
+     "outcome_note": "Assembled with tools/sync.py --outer from the verified tree; archive-level scan is reported with the delivery."
+    }
+   ]
+  }
+ ]
+}
