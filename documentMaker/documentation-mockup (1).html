@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plainshop: документация (макет)</title>
+<style>
+*{box-sizing:border-box}body{margin:0}
+.documentation-page{--documentation-bg:#F3F5F9;--documentation-surface:#fff;--documentation-alt:#EDF0F6;--documentation-line:#E1E6EE;--documentation-strong:#7C8795;--documentation-ink:#0F141A;--documentation-ink-2:#3A4350;--documentation-ink-3:#596473;--documentation-accent:#1D5FD6;--documentation-soft:#E7EFFD;--documentation-html:#B83D0A;--documentation-css:#6D45C9;--documentation-js:#0B6F55;--documentation-warn:#8A5A00;--documentation-warn-bg:#FBF1D6;--documentation-shadow:0 1px 2px rgb(16 24 40/.06),0 2px 8px rgb(16 24 40/.06);
+display:grid;grid-template:60px 1fr/272px minmax(0,1fr);min-height:100vh;background:var(--documentation-bg);color:var(--documentation-ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+html[data-theme=dark] .documentation-page{--documentation-bg:#0E1318;--documentation-surface:#151B22;--documentation-alt:#1C242D;--documentation-line:#27313B;--documentation-strong:#6B7885;--documentation-ink:#E8ECEF;--documentation-ink-2:#B4BDC5;--documentation-ink-3:#8F9AA4;--documentation-accent:#7AA7FF;--documentation-soft:#1A2742;--documentation-html:#F0905E;--documentation-css:#B79CF5;--documentation-js:#4DC2A8;--documentation-warn:#E7B45A;--documentation-warn-bg:#2B2312;--documentation-shadow:0 1px 2px rgb(0 0 0/.5),0 2px 8px rgb(0 0 0/.35)}
+.documentation-page{
+& button{font:inherit;font-weight:500;color:var(--documentation-ink);background:var(--documentation-surface);border:1px solid var(--documentation-line);border-radius:8px;padding:6px 12px;cursor:pointer;box-shadow:0 1px 2px rgb(16 24 40/.05)}
+& button:hover{background:var(--documentation-alt)}
+& button[data-state=active]{background:var(--documentation-soft);border-color:transparent;color:var(--documentation-accent)}
+& button[data-action=onmap]{background:var(--documentation-accent);border-color:var(--documentation-accent);color:var(--documentation-surface)}
+& button[data-action=onmap]:hover{filter:brightness(1.1)}
+& :focus-visible{outline:2px solid var(--documentation-accent);outline-offset:2px}
+& a{color:var(--documentation-accent);text-underline-offset:3px}
+& .topbar{grid-column:1/-1;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:0 20px;background:var(--documentation-surface);box-shadow:0 1px 0 var(--documentation-line),0 6px 16px rgb(16 24 40/.04)}
+& .brand{display:flex;align-items:center;gap:10px;margin-right:6px;font-size:17px;font-weight:650;letter-spacing:-.01em}
+& .brand::before{content:"P";display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--documentation-accent);color:var(--documentation-surface);font-weight:700}
+& .switch{display:flex;gap:2px;padding:3px;border-radius:11px;background:var(--documentation-alt)}
+& .switch button{border:0;background:transparent;box-shadow:none;color:var(--documentation-ink-2);padding:5px 14px;border-radius:8px}
+& .switch button[data-state=active]{background:var(--documentation-surface);color:var(--documentation-ink);box-shadow:var(--documentation-shadow)}
+& .search{margin-left:auto;width:min(300px,40vw);text-align:left;border:0;background:var(--documentation-alt);color:var(--documentation-ink-3);box-shadow:none;padding:8px 12px;border-radius:10px}
+& kbd{float:right;padding:0 6px;border-radius:5px;background:var(--documentation-surface);border:1px solid var(--documentation-line);font:12px ui-monospace,Menlo,Consolas,monospace}
+& .menu{display:none}
+& .sidebar{position:sticky;top:60px;height:calc(100vh - 60px);overflow:auto;padding:16px 12px;background:var(--documentation-surface);border-right:1px solid var(--documentation-line)}
+& .nav a{display:block;margin-bottom:2px;padding:8px 12px;border-radius:8px;color:var(--documentation-ink-2);text-decoration:none;font-weight:500}
+& .nav a:hover{background:var(--documentation-alt)}
+& .nav a[data-state=active]{background:var(--documentation-soft);color:var(--documentation-accent);font-weight:600}
+& .sidebar input[type=search]{width:100%;margin:18px 0 6px;padding:9px 12px;border:1px solid transparent;border-radius:10px;background:var(--documentation-alt);color:inherit;font:inherit}
+& .dir{margin:14px 0 4px 6px;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--documentation-ink-3)}
+& .row{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:8px;font-size:14px}
+& .row:hover{background:var(--documentation-alt)}
+& .row input{accent-color:var(--documentation-accent);width:15px;height:15px;margin:0}
+& .row a{flex:1;color:var(--documentation-ink-2);text-decoration:none;overflow-wrap:anywhere}
+& .row a[data-state=active]{color:var(--documentation-accent);font-weight:600}
+& .row[hidden],& .dir[hidden]{display:none}
+& .dot{display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--k);flex:none}
+& [data-kind=html]{--k:var(--documentation-html)}& [data-kind=css]{--k:var(--documentation-css)}& [data-kind=js]{--k:var(--documentation-js)}
+& .content{padding:32px 36px;min-width:0}
+& h1{margin:0 0 6px;font-size:30px;line-height:1.2;font-weight:650;letter-spacing:-.02em;overflow-wrap:anywhere}
+& h2{margin:0 0 14px;font-size:15px;font-weight:600}
+& .muted{color:var(--documentation-ink-3);margin:0 0 18px}
+& .facts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 24px;font-size:14px}
+& .facts span{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;background:var(--documentation-surface);box-shadow:var(--documentation-shadow);color:var(--documentation-ink-2)}
+& .grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+& .panel{min-width:0;padding:20px;background:var(--documentation-surface);border:1px solid var(--documentation-line);border-radius:14px;box-shadow:var(--documentation-shadow)}
+& .wide{grid-column:1/-1}
+& .tm{position:relative;height:clamp(280px,48vh,460px)}
+& .cell{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);padding:8px 10px;border:3px solid var(--documentation-surface);border-radius:12px;background:color-mix(in srgb,var(--k) 18%,var(--documentation-surface));box-shadow:inset 3px 0 var(--k);font-size:13px;font-weight:600;overflow:hidden;color:var(--documentation-ink);text-decoration:none}
+& .cell:hover{background:color-mix(in srgb,var(--k) 30%,var(--documentation-surface))}
+& .list{margin:0;padding:0;list-style:none}
+& .list li{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--documentation-line)}
+& .list li:first-child{border-top:0;padding-top:0}
+& .list .n{margin-left:auto;color:var(--documentation-ink-3);font-size:13px;font-variant-numeric:tabular-nums}
+& .chip{display:inline-block;padding:1px 10px;border-radius:999px;background:var(--documentation-alt);font-size:12px;font-weight:600;color:var(--documentation-ink-2)}
+& .chip[data-sev=warn]{background:var(--documentation-warn-bg);color:var(--documentation-warn)}
+& .chip[data-sev=note]{background:var(--documentation-soft);color:var(--documentation-accent)}
+& .bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--documentation-alt);margin:6px 0 20px}
+& .bar i{width:var(--w);background:var(--documentation-accent)}& .bar i:nth-child(2){background:var(--documentation-strong)}& .bar i:nth-child(3){background:var(--documentation-line)}
+& .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px;color:var(--documentation-ink-2);font-size:14px}
+& .tools select{font:inherit;padding:6px 10px;border:1px solid var(--documentation-line);border-radius:8px;background:var(--documentation-surface);color:inherit}
+& .tools input{accent-color:var(--documentation-accent)}
+& .code{padding:6px 0;border:1px solid var(--documentation-line);border-radius:12px;background:var(--documentation-surface);font:13px/1.7 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;overflow:hidden}
+& .line{display:grid;grid-template-columns:56px minmax(0,1fr)}
+& .line:hover{background:var(--documentation-alt)}
+& .line button{border:0;border-radius:0;box-shadow:none;background:transparent;text-align:right;padding:0 14px;color:var(--documentation-ink-3)}
+& .line code{white-space:pre-wrap;overflow-wrap:anywhere;padding:0 16px;border-left:1px solid var(--documentation-line)}
+& .line[data-state=selected]{background:var(--documentation-soft);box-shadow:inset 3px 0 var(--documentation-accent)}
+& .code[data-wrap=off] .line code{white-space:pre;overflow-x:auto}
+& .scheme{width:100%;height:auto;max-height:72vh;background:var(--documentation-surface);border:1px solid var(--documentation-line);border-radius:14px;box-shadow:var(--documentation-shadow)}
+& .scheme text{fill:var(--documentation-ink);font:600 13px Inter,system-ui,sans-serif}
+& .scheme circle{r:5px}
+& .card{rx:10px;fill:var(--documentation-surface);stroke:var(--documentation-line);stroke-width:1.5}
+& .node[data-state=selected] .card{fill:var(--documentation-soft);stroke:var(--documentation-accent)}
+& .node[data-state=related] .card{stroke:var(--documentation-strong);stroke-dasharray:4 3}
+& .box{rx:4px;fill:var(--documentation-surface);stroke:var(--documentation-strong);cursor:pointer}
+& .node[data-state=selected] .box{fill:var(--documentation-accent);stroke:var(--documentation-accent)}
+& .tick{fill:none;stroke:var(--documentation-surface);stroke-width:2}
+& .edge{fill:none;stroke:var(--documentation-ink-3);stroke-width:1.5;opacity:.75}
+& .edge .head{fill:var(--documentation-ink-3);stroke:none}
+& .edge[data-kind=m] path:first-child{stroke-dasharray:6 4}
+& .scheme[data-focus] .edge{opacity:.12}
+& .scheme[data-focus] .edge[data-state=on]{opacity:1;stroke:var(--documentation-accent);stroke-width:2}
+& .scheme[data-focus] .edge[data-state=on] .head{fill:var(--documentation-accent)}
+& summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+& details.panel{margin-bottom:12px}
+& .empty{padding:40px;text-align:center;color:var(--documentation-ink-3)}
+& code.cmd{padding:2px 8px;border-radius:6px;background:var(--documentation-alt);font-size:13px}
+& .palette{position:fixed;inset:0;z-index:10;display:grid;place-items:start center;padding-top:12vh;background:rgb(15 20 26/.45);backdrop-filter:blur(4px)}
+& .palette[hidden]{display:none}
+& .palette .box2{width:min(600px,92vw);padding:8px;background:var(--documentation-surface);border:1px solid var(--documentation-line);border-radius:16px;box-shadow:0 16px 48px rgb(15 20 26/.28)}
+& .palette input{width:100%;padding:14px 16px;border:0;border-bottom:1px solid var(--documentation-line);background:transparent;color:inherit;font:inherit;font-size:16px}
+& .palette ul{margin:0;padding:8px 0 0;list-style:none;max-height:50vh;overflow:auto}
+& .palette li a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--documentation-ink)}
+& .palette li a:hover,& .palette li:first-child a{background:var(--documentation-soft)}
+}
+@media(max-width:991px){
+.documentation-page{grid-template-columns:minmax(0,1fr)}
+.documentation-page .menu{display:inline-block}
+.documentation-page .search{width:auto;flex:1}
+.documentation-page .content{padding:20px 16px}
+.documentation-page .sidebar{position:fixed;inset:60px auto 0 0;width:280px;z-index:6;transform:translateX(-100%);box-shadow:var(--documentation-shadow)}
+.documentation-page[data-state=open] .sidebar{transform:none}
+}
+@media(prefers-reduced-motion:no-preference){.documentation-page .sidebar{transition:transform .18s}.documentation-page button,.documentation-page .cell,.documentation-page .nav a,.documentation-page .row{transition:background-color .12s,border-color .12s}}
+</style>
+</head>
+<body>
+<div class="documentation-page" data-state="">
+<header class="topbar">
+<button class="menu" data-action="menu">Меню</button>
+<span class="brand">Plainshop</span>
+<nav class="switch" aria-label="Руководства"><button data-action="manual" data-m="code" data-ref="m-code">Code Manual</button><button data-action="manual" data-m="user" data-ref="m-user">User Manual</button></nav>
+<button class="search" data-action="palette">Поиск <kbd>Ctrl K</kbd></button>
+<button data-action="theme">Тема</button>
+</header>
+<aside class="sidebar" data-ref="sidebar"></aside>
+<main class="content" data-ref="content" tabindex="-1"></main>
+<div class="palette" data-ref="palette" hidden><div class="box2" role="dialog" aria-modal="true" aria-label="Поиск"><input data-ref="q" placeholder="Файл, раздел или замечание"><ul data-ref="results"></ul></div></div>
+</div>
+<script>
+const F=[
+['index','index.html','html',48,'<!doctype html>\n<link rel="stylesheet" href="css/base.css">\n<script src="js/widgets/header.js"><\/script>'],
+['cart','cart.html','html',239,'<main class="cart-container">\n  <img src="cart.png">\n  <script src="js/widgets/cart.js"><\/script>'],
+['base','css/base.css','css',125,'body { margin: 0; font: 15px/1.5 system-ui; }\n.base-container { max-width: 1200px; }'],
+['hdr','css/header.css','css',64,'.header-container { display: flex; gap: 16px; }'],
+['ccss','css/cart.css','css',92,'.cart-container { display: grid; gap: 12px; }\n.cart-legacy { color: red; }'],
+['cjs','js/widgets/cart.js','js',128,'import { store } from "../services/store.js";\nimport { bus } from "../services/bus.js";\n// TODO: debounce\nexport class CartController {\n  constructor(root) { this.root = root; }\n}'],
+['hjs','js/widgets/header.js','js',71,'import { bus } from "../services/bus.js";\nexport class HeaderController {}'],
+['store','js/services/store.js','js',54,'export const store = new Map();'],
+['bus','js/services/bus.js','js',33,'export const bus = new EventTarget();']];
+const R=[['index','base','s'],['index','hdr','s'],['index','hjs','s'],['cart','base','s'],['cart','hdr','s'],['cart','ccss','s'],['cart','cjs','s'],['cart','hjs','s'],['cjs','store','s'],['cjs','bus','s'],['hjs','bus','s'],['cjs','cart','m'],['hjs','index','m']];
+const X=[['A11Y-001','warn','confirmed','Изображение без alt','cart',2],['CSS-001','note','possible','Селектор без совпадений в HTML','ccss',2],['JS-001','note','possible','Комментарий TODO в JS','cjs',3]];
+const M=[['overview','Overview','auto','Plainshop: учебный интернет-магазин из HTML, CSS и JS.'],['start','Getting started','inferred','Откройте проект через локальный сервер: python3 -m http.server 8000.'],['structure','Project structure','auto','css/ хранит стили, js/ хранит виджеты и сервисы.'],['faq','FAQ','template','']];
+const B=Object.fromEntries(F.map((f,i)=>[f[0],{id:f[0],p:f[1],k:f[2],l:f[3],s:f[4]}]));
+const esc=s=>String(s).replace(/[&<>"'`\/]/g,c=>'&#'+c.charCodeAt(0)+';');
+const dot=k=>'<i class="dot" data-kind="'+k+'"></i>';
+const link=id=>'<a href="#/code/files/'+id+'">'+esc(B[id].p)+'</a>';
+const split=(a,x,y,w,h,o)=>{if(a.length<2){a.length&&o.push([a[0],x,y,w,h]);return}
+const t=a.reduce((s,i)=>s+i.l,0);let c=0,k=0;while(k<a.length-1&&c+a[k].l<t/2)c+=a[k++].l;k=Math.max(1,k);
+const r=a.slice(0,k).reduce((s,i)=>s+i.l,0)/t;
+if(w>=h){split(a.slice(0,k),x,y,w*r,h,o);split(a.slice(k),x+w*r,y,w*(1-r),h,o)}else{split(a.slice(0,k),x,y,w,h*r,o);split(a.slice(k),x,y+h*r,w,h*(1-r),o)}};
+
+/** Страница документации: создаёт экраны по адресу и связывает их событиями. */
+class DocumentationPageController{
+constructor(selector){
+this._root=document.querySelector(selector);if(!this._root)return;
+this._ac=new AbortController();this._sel=new Set();this._wrap=true;this._line=0;this._sev='all';
+this._map={dir:'both',s:true,m:true,nb:false};this._r={name:'overview'};
+this._ref=n=>this._root.querySelector('[data-ref="'+n+'"]');
+try{document.documentElement.dataset.theme=localStorage.getItem('documentation-theme')||'light'}catch(e){}
+this._bind();this._route();
+}
+_bind(){const sig=this._ac.signal;
+this._root.addEventListener('click',e=>{const t=e.target.closest('[data-action]');if(t&&!t.matches('input,select'))this._act(t)},{signal:sig});
+this._root.addEventListener('change',e=>{const t=e.target.closest('[data-action]');if(t&&t.matches('input,select'))this._act(t)},{signal:sig});
+this._root.addEventListener('input',e=>{const r=e.target.dataset.ref;if(r==='q')this._search(e.target.value);if(r==='filter')this._filter(e.target.value)},{signal:sig});
+this._root.addEventListener('mouseover',e=>this._hover(e.target.closest('.node')),{signal:sig});
+this._root.addEventListener('mouseout',()=>this._hover(null),{signal:sig});
+addEventListener('hashchange',()=>this._route(),{signal:sig});
+document.addEventListener('keydown',e=>{
+if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();this._palette(true)}
+if(e.key==='Escape'){this._palette(false);this._root.dataset.state=''}
+if(e.key==='Enter'&&e.target.dataset.ref==='q'){const a=this._ref('results').querySelector('a');if(a)a.click()}
+},{signal:sig});
+}
+_act(t){const d=t.dataset,a=d.action;
+if(a==='menu')this._root.dataset.state=this._root.dataset.state?'':'open';
+else if(a==='theme'){const h=document.documentElement,v=h.dataset.theme==='dark'?'light':'dark';h.dataset.theme=v;try{localStorage.setItem('documentation-theme',v)}catch(e){}}
+else if(a==='manual')location.hash=d.m==='user'?'#/manual':'#/code';
+else if(a==='palette')this._palette(true);
+else if(a==='close')this._palette(false);
+else if(a==='toggle'){this._sel.has(d.id)?this._sel.delete(d.id):this._sel.add(d.id);this._goMap()}
+else if(a==='onmap'){this._sel=new Set([d.id]);this._goMap()}
+else if(a==='clear'){this._sel.clear();this._goMap()}
+else if(a==='opt'){const o=this._map;d.opt==='dir'?o.dir=t.value:o[d.opt]=t.checked;this._render()}
+else if(a==='wrap'){this._wrap=!this._wrap;const c=this._ref('content').querySelector('.code');if(c)c.dataset.wrap=this._wrap?'on':'off'}
+else if(a==='line'){this._line=+d.n;this._ref('content').querySelectorAll('.line').forEach(l=>l.dataset.state=+l.dataset.n===this._line?'selected':'')}
+else if(a==='copy'){try{navigator.clipboard.writeText(B[this._r.id].s)}catch(e){}t.textContent='Скопировано';setTimeout(()=>t.textContent='Копировать',2000)}
+else if(a==='sev'){this._sev=d.sev;this._render()}
+}
+_goMap(){location.hash='#/code/map?sel='+[...this._sel].join(',')}
+_palette(open){const p=this._ref('palette');p.hidden=!open;if(open){const q=this._ref('q');q.value='';this._search('');q.focus()}}
+_search(v){v=v.toLowerCase();const it=[...F.map(f=>[f[1],'#/code/files/'+f[0],f[2]]),...M.map(m=>[m[1],'#/manual','']),...X.map(x=>[x[3],'#/code/findings',''])];
+this._ref('results').innerHTML=it.filter(i=>i[0].toLowerCase().includes(v)).slice(0,8).map(i=>'<li><a href="'+esc(i[1])+'" data-action="close">'+(i[2]?dot(i[2]):'')+esc(i[0])+'</a></li>').join('')}
+_filter(v){v=v.toLowerCase();const rows=this._ref('sidebar').querySelectorAll('.row');rows.forEach(r=>r.hidden=!r.dataset.path.includes(v));
+this._ref('sidebar').querySelectorAll('.dir').forEach(d=>{let n=d.nextElementSibling,any=false;while(n&&n.classList.contains('row')){if(!n.hidden)any=true;n=n.nextElementSibling}d.hidden=!any})}
+_hover(n){const s=this._ref('content').querySelector('.scheme');if(!s)return;
+s.querySelectorAll('.edge').forEach(e=>e.dataset.state=n&&e.dataset.ends.split(' ').includes(n.dataset.id)?'on':'');
+n?s.setAttribute('data-focus',''):s.removeAttribute('data-focus')}
+_route(){const h=(location.hash.slice(1)||'/code').split('?'),p=h[0].split('/').filter(Boolean),q=new URLSearchParams(h[1]||'');
+this._line=+q.get('l')||0;
+if(p[0]==='manual')this._r={name:'manual'};
+else if(p[1]==='files'&&B[p[2]])this._r={name:'file',id:p[2]};
+else if(p[1]==='map'){this._r={name:'map'};this._sel=new Set((q.get('sel')||'').split(',').filter(x=>B[x]))}
+else if(p[1]==='findings')this._r={name:'findings'};
+else this._r={name:'overview'};
+this._root.dataset.state='';this._render();window.scrollTo(0,0)}
+_render(){const r=this._r,c=this._ref('content');
+c.innerHTML={overview:()=>this._overview(),file:()=>this._file(r.id),map:()=>this._mapScreen(),findings:()=>this._findings(),manual:()=>this._manual()}[r.name]();
+this._ref('m-code').dataset.state=r.name==='manual'?'':'active';this._ref('m-user').dataset.state=r.name==='manual'?'active':'';
+this._side();document.title='Plainshop: '+r.name;
+c.querySelectorAll('[data-x]').forEach(e=>{const d=e.dataset;e.style.setProperty('--x',d.x+'%');e.style.setProperty('--y',d.y+'%');e.style.setProperty('--w',d.w+'%');e.style.setProperty('--h',d.h+'%')});
+c.querySelectorAll('[data-pw]').forEach(e=>e.style.setProperty('--w',e.dataset.pw+'%'))}
+_side(){const r=this._r,s=this._ref('sidebar'),u=r.name==='manual',mp=r.name==='map';
+const nav=u?M.map(m=>'<a href="#/manual">'+esc(m[1])+'</a>'):[['overview','#/code','Overview'],['map','#/code/map','Карта зависимостей'],['findings','#/code/findings','Замечания ('+X.length+')']].map(n=>'<a href="'+n[1]+'"'+(r.name===n[0]?' data-state="active"':'')+'>'+n[2]+'</a>');
+let tree='';if(!u){const g={};F.forEach(f=>{const d=f[1].includes('/')?f[1].slice(0,f[1].lastIndexOf('/')):'(корень)';(g[d]=g[d]||[]).push(f)});
+tree='<input type="search" data-ref="filter" placeholder="Фильтр файлов" aria-label="Фильтр файлов">'+Object.keys(g).sort().map(d=>'<div class="dir">'+esc(d)+'</div>'+g[d].map(f=>'<div class="row" data-path="'+esc(f[1])+'"><input type="checkbox" data-action="toggle" data-id="'+f[0]+'" aria-label="Выбрать '+esc(f[1])+'"'+(this._sel.has(f[0])?' checked':'')+(mp?'':' hidden')+'>'+dot(f[2])+'<a href="#/code/files/'+f[0]+'"'+(r.id===f[0]?' data-state="active"':'')+'>'+esc(f[1].split('/').pop())+'</a></div>').join('')).join('')}
+s.innerHTML='<nav class="nav">'+nav.join('')+'</nav>'+tree}
+_overview(){const n=k=>F.filter(f=>f[2]===k).length,L=F.reduce((s,f)=>s+f[3],0),o=[];
+split(B_sorted(),0,0,100,60,o);
+const cells=o.map(i=>'<a class="cell" href="#/code/files/'+i[0].id+'" data-kind="'+i[0].k+'" data-x="'+i[1]+'" data-y="'+i[2]/.6+'" data-w="'+i[3]+'" data-h="'+i[4]/.6+'">'+esc(i[0].p.split('/').pop())+'</a>').join('');
+const big=[...F].sort((a,b)=>b[3]-a[3]).slice(0,5).map(f=>'<li>'+dot(f[2])+link(f[0])+'<span class="n">'+f[3]+'</span></li>').join('');
+return '<h1>Plainshop</h1><p class="muted">Учебный интернет-магазин. Статический анализ, версия 0.2.0.</p><p class="facts"><span>'+dot('html')+'HTML '+n('html')+'</span><span>'+dot('css')+'CSS '+n('css')+'</span><span>'+dot('js')+'JS '+n('js')+'</span><span>Строк '+L+'</span><span>Замечаний '+X.length+'</span></p><div class="grid"><section class="panel wide"><h2>Состав проекта</h2><div class="tm">'+cells+'</div></section><section class="panel"><h2>Крупнейшие файлы</h2><ul class="list">'+big+'</ul></section><section class="panel"><h2>Замечания</h2><ul class="list">'+X.map(x=>'<li><span class="chip" data-sev="'+x[1]+'">'+x[1]+'</span>'+esc(x[3])+'</li>').join('')+'</ul><p><a href="#/code/findings">Открыть все</a></p></section></div>'}
+_file(id){const f=B[id],e=R,deps=e.filter(x=>x[0]===id),used=e.filter(x=>x[1]===id),fx=X.filter(x=>x[4]===id);
+const rel=(a,k)=>a.length?a.map(x=>'<li>'+dot(B[x[k]].k)+link(x[k])+'<span class="n">'+(x[2]==='s'?'структурная':'семантическая')+'</span></li>').join(''):'<li>Связей не найдено в пределах охвата анализа</li>';
+const st=f.k==='js'?[...f.s.matchAll(/(?:class|function)\s+(\w+)/g)].map(m=>m[1]):f.k==='css'?f.s.split('\n').map(l=>l.split('{')[0].trim()).filter(Boolean):[...f.s.matchAll(/<(link|script|img)[^>]*>/g)].map(m=>m[0]);
+const lines=f.s.split('\n').map((t,i)=>'<div class="line" data-n="'+(i+1)+'"'+(this._line===i+1?' data-state="selected"':'')+'><button data-action="line" data-n="'+(i+1)+'" aria-label="Строка '+(i+1)+'">'+(i+1)+'</button><code>'+esc(t)+'</code></div>').join('');
+return '<p class="muted">'+esc(f.p)+'</p><h1>'+esc(f.p.split('/').pop())+'</h1><p class="facts"><span>'+dot(f.k)+f.k.toUpperCase()+'</span><span>Строк '+f.l+'</span><span>Связей '+(deps.length+used.length)+'</span><button data-action="onmap" data-id="'+id+'">Показать на карте</button></p>'
++(fx.length?'<p class="panel"><span class="chip" data-sev="'+fx[0][1]+'">'+fx[0][1]+'</span> Замечаний в файле: '+fx.length+', строка '+fx.map(x=>'<a href="#/code/files/'+id+'?l='+x[5]+'">'+x[5]+'</a>').join(', ')+'</p>':'')
++'<div class="grid"><section class="panel"><h2>Зависит от ('+deps.length+')</h2><ul class="list">'+rel(deps,1)+'</ul></section><section class="panel"><h2>Используется в ('+used.length+')</h2><ul class="list">'+rel(used,0)+'</ul></section><section class="panel wide"><h2>Структура</h2>'+(st.length?'<ul class="list">'+st.map(s=>'<li><code class="cmd">'+esc(s)+'</code></li>').join('')+'</ul>':'<p class="muted">Не найдено.</p>')+'</section><section class="panel wide"><h2>Исходный код</h2><div class="tools"><button data-action="wrap">Перенос строк</button><button data-action="copy">Копировать</button></div><div class="code" data-wrap="'+(this._wrap?'on':'off')+'">'+lines+'</div></section></div>'}
+_mapScreen(){const m=this._map,S=[...this._sel],ok=e=>e[2]==='s'?m.s:m.m;
+const inc=e=>S.some(s=>(m.dir!=='used'&&e[0]===s)||(m.dir!=='deps'&&e[1]===s));
+let E=R.filter(e=>ok(e)&&inc(e));const V=new Set(S);E.forEach(e=>{V.add(e[0]);V.add(e[1])});
+if(m.nb)E=R.filter(e=>ok(e)&&(E.includes(e)||(V.has(e[0])&&V.has(e[1]))));
+const opts='<div class="tools"><label>Направление <select data-action="opt" data-opt="dir"><option value="both"'+(m.dir==='both'?' selected':'')+'>Оба</option><option value="deps"'+(m.dir==='deps'?' selected':'')+'>Зависит от</option><option value="used"'+(m.dir==='used'?' selected':'')+'>Используется в</option></select></label><label><input type="checkbox" data-action="opt" data-opt="s"'+(m.s?' checked':'')+'> структурные</label><label><input type="checkbox" data-action="opt" data-opt="m"'+(m.m?' checked':'')+'> семантические</label><label><input type="checkbox" data-action="opt" data-opt="nb"'+(m.nb?' checked':'')+'> связи между соседями</label><button data-action="clear">Сбросить выбор</button></div>';
+if(!S.length)return '<h1>Карта зависимостей</h1><p class="muted">Отметьте файлы галочками в дереве слева: покажем их связи.</p>'+opts+'<div class="panel empty">Выбор пуст. Откройте любой файл и нажмите «Показать на карте» или отметьте файлы в дереве.</div>';
+const cols={html:[],css:[],js:[]},ix=Object.fromEntries(F.map((f,i)=>[f[0],i]));
+const bc=id=>{const o=E.filter(e=>e[0]===id||e[1]===id).map(e=>ix[e[0]===id?e[1]:e[0]]);return o.length?o.reduce((a,b)=>a+b)/o.length:ix[id]};
+F.forEach(f=>V.has(f[0])&&cols[f[2]].push(f[0]));Object.values(cols).forEach(c=>c.sort((a,b)=>bc(a)-bc(b)));
+const N={},cx={html:20,css:300,js:580},W=190;
+Object.keys(cols).forEach(k=>{let y=16;cols[k].forEach(id=>{const n=E.filter(e=>e[0]===id||e[1]===id).length,h=30+6*Math.max(0,n-5);N[id]={id,x:cx[k],y,h,c:Object.keys(cols).indexOf(k),k};y+=h+14})});
+const ports={},side=(e,end)=>{const a=N[e[0]],b=N[e[1]];const me=end?b:a,ot=end?a:b;return me.c<ot.c?'r':me.c>ot.c?'l':'r'};
+E.forEach((e,i)=>[0,1].forEach(end=>{const id=e[end],k=id+side(e,end);(ports[k]=ports[k]||[]).push([i,end])}));
+Object.keys(ports).forEach(k=>ports[k].sort((p,q)=>{const o=x=>N[E[x[0]][1-x[1]]].y;return o(p)-o(q)}));
+const py=(i,end)=>{const id=E[i][end],k=id+side(E[i],end),l=ports[k],s=l.findIndex(p=>p[0]===i&&p[1]===end),n=N[id];return n.y+n.h*(s+1)/(l.length+1)};
+const edges=E.map((e,i)=>{const a=N[e[0]],b=N[e[1]],y1=py(i,0),y2=py(i,1);let d,hd;
+if(a.c<b.c){const x1=a.x+W,x2=b.x,xm=(x1+x2)/2;d='M'+x1+' '+y1+'C'+xm+' '+y1+' '+xm+' '+y2+' '+x2+' '+y2;hd='M'+x2+' '+y2+'l-7-4v8z'}
+else if(a.c>b.c){const x1=a.x,x2=b.x+W,xm=(x1+x2)/2;d='M'+x1+' '+y1+'C'+xm+' '+y1+' '+xm+' '+y2+' '+x2+' '+y2;hd='M'+x2+' '+y2+'l7-4v8z'}
+else{const x=a.x+W,L=30+8*i;d='M'+x+' '+y1+'C'+(x+L)+' '+y1+' '+(x+L)+' '+y2+' '+x+' '+y2;hd='M'+x+' '+y2+'l7-4v8z'}
+return '<g class="edge" data-kind="'+e[2]+'" data-ends="'+e[0]+' '+e[1]+'"><path d="'+d+'"/><path class="head" d="'+hd+'"/></g>'}).join('');
+const nodes=Object.values(N).map(n=>{const s=this._sel.has(n.id);return '<g class="node" data-id="'+n.id+'" data-state="'+(s?'selected':'related')+'" transform="translate('+n.x+' '+n.y+')"><rect class="card" width="'+W+'" height="'+n.h+'" rx="6"/><rect class="box" data-action="toggle" data-id="'+n.id+'" x="8" y="'+(n.h/2-7)+'" width="14" height="14" rx="3"/>'+(s?'<path class="tick" d="M11 '+(n.h/2)+'l3 3 5-6"/>':'')+'<circle cx="34" cy="'+n.h/2+'" r="4" style="fill:var(--k)" data-kind="'+n.k+'"/><text x="44" y="'+(n.h/2+4)+'">'+esc(B[n.id].p.split('/').pop())+'</text></g>'}).join('');
+const H=Math.max(...Object.values(N).map(n=>n.y+n.h))+16;
+return '<h1>Карта зависимостей</h1><p class="muted">Выбрано: '+S.map(id=>esc(B[id].p)).join(', ')+'. Показано файлов '+V.size+', связей '+E.length+'.</p>'+opts+'<svg class="scheme" viewBox="0 0 790 '+H+'" role="img" aria-label="Схема зависимостей"><text x="20" y="10" style="font-weight:600">HTML</text><text x="300" y="10" style="font-weight:600">CSS</text><text x="580" y="10" style="font-weight:600">JS</text>'+edges+nodes+'</svg>'+(E.length?'':'<div class="empty">В пределах охвата анализа связей не найдено.</div>')}
+_findings(){const L=X.filter(x=>this._sev==='all'||x[1]===this._sev);
+return '<h1>Замечания</h1><p class="muted">Охват: '+F.length+' файлов, статический анализ. Результаты эвристические.</p><div class="tools">'+['all','warn','note'].map(s=>'<button data-action="sev" data-sev="'+s+'"'+(this._sev===s?' data-state="active"':'')+'>'+s+'</button>').join('')+'</div>'+L.map(x=>'<details class="panel"><summary><span class="chip" data-sev="'+x[1]+'">'+x[1]+'</span><b>'+esc(x[3])+'</b><span class="chip">'+x[0]+'</span><span class="chip">'+x[2]+'</span></summary><p class="muted">В статическом скане выявлено: '+esc(x[3].toLowerCase())+'.</p><ul class="list"><li>'+dot(B[x[4]].k)+'<a href="#/code/files/'+x[4]+'?l='+x[5]+'">'+esc(B[x[4]].p)+':'+x[5]+'</a></li></ul></details>').join('')||'<div class="panel empty">Замечаний в пределах охвата анализа нет.</div>'}
+_manual(){const a=M.filter(m=>m[2]!=='template').length,t=M.length;
+return '<h1>User Manual</h1><p class="muted">'+a+' из '+t+' разделов собраны из проекта, '+(t-a)+' нужно заполнить.</p><div class="bar"><i data-pw="'+50+'"></i><i data-pw="25"></i><i data-pw="25"></i></div>'+M.map(m=>'<section class="panel" style="margin-bottom:16px"><h2>'+esc(m[1])+' <span class="chip">'+m[2]+'</span></h2>'+(m[3]?'<p>'+esc(m[3])+'</p>':'<p class="muted">Раздел пока пуст. Создайте файл командой <code class="cmd">python3 doc_generator.py . --manual-scaffold</code> и заполните его.</p>')+'</section>').join('')}
+}
+function B_sorted(){return Object.values(B).sort((a,b)=>b.l-a.l)}
+new DocumentationPageController('.documentation-page');
+</script>
+</body>
+</html>
