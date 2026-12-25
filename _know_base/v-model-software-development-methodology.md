@@ -1,8 +1,11 @@
 # V-Model Software Development Methodology
 
+> **Final reference edition — Version 1.1.0**
+
 **Document type:** Software Development Lifecycle (SDLC) Methodology  
-**Document status:** Baseline methodology  
-**Version:** 1.0.0  
+**Document status:** Final reference edition; ready for controlled project adoption  
+**Version:** 1.1.0  
+**Last reviewed:** 2026-12-25  
 **Language:** English  
 **Recommended filename:** `v-model-software-development-methodology.md`
 
@@ -12,7 +15,7 @@
 
 ### 1. Purpose
 
-This document defines a complete, practical methodology for planning, engineering, verifying, validating, delivering, and maintaining software systems using the **V-Model** (Verification and Validation Model).
+This document defines a comprehensive, practical reference methodology for planning, engineering, verifying, validating, delivering, operating, maintaining, and retiring software systems using a **V-Model lifecycle** (Verification and Validation Model). It combines the V-shaped relationship between definition/design and corresponding test levels with the governance, configuration, risk, security, and operational controls needed to apply the model in real software projects.
 
 It establishes a common lifecycle, phase objectives, required activities, decision gates, expected deliverables, testing relationships, governance rules, and minimum quality controls. It is intended to make development work repeatable, auditable, and traceable from the original business need to the released software and its operational evidence.
 
@@ -43,7 +46,7 @@ The V-Model is especially useful when requirements can be baselined and when the
 
 This methodology covers the software lifecycle from project initiation and stakeholder needs through requirements engineering, system and software design, implementation, verification, validation, release, operation, maintenance, and retirement planning.
 
-The central V-shaped lifecycle has five principal engineering levels:
+The central V-shaped lifecycle has four principal definition/design levels on the left, one realization point at the bottom, and four corresponding verification/validation levels on the right:
 
 | Left side: definition and design | Bottom: realization | Right side: verification and validation |
 |---|---|---|
@@ -75,21 +78,45 @@ A project may simplify or combine activities, but it must not silently remove ne
 
 This methodology does not prescribe a specific programming language, framework, architecture style, project-management method, test automation tool, or deployment platform.
 
+### 5.1 Document Authority and Project Conformance
+
+This document is an engineering methodology and reference baseline. It becomes a project requirement only when adopted by an organization, contract, project charter, quality plan, or other authorized governance record. The project must identify the adopted version and approved tailoring decisions.
+
+Conformance means that the project has applied the relevant practices and retained the required evidence for its declared scope. It does **not** mean that the project is automatically certified against an ISO, IEC, IEEE, regulatory, or industry standard. Where an external obligation applies, the project must create an explicit compliance or assurance mapping to the authoritative source and retain evidence for each applicable obligation.
+
+### 5.2 Tailoring and Proportionality
+
+The methodology defines a complete reference lifecycle, not a requirement to produce every possible document on every project. A small product may use concise records and automated evidence; a safety-critical or regulated product may require formal specifications, independent reviews, configuration audits, and stronger verification independence. Tailoring may reduce ceremony, combine artifacts, or automate checks, but it must not remove a control needed to manage an identified risk or satisfy an external obligation.
+
+### 5.3 Normative Language
+
+The terms **must** and **shall** identify mandatory controls when this methodology is adopted as the project baseline. **Should** identifies a recommended practice that may be tailored with rationale. **May** identifies an allowed option. These words do not override applicable law, regulation, contract, or a formally adopted higher-level organizational policy.
+
 ### 6. Terminology
 
 | Term | Definition |
 |---|---|
-| V-Model | A lifecycle model that pairs definition/design levels with corresponding verification or validation levels. |
-| Verification | Evaluation of an artifact or system to determine whether it satisfies specified requirements. Common question: **Are we building the product right?** |
-| Validation | Evaluation of a system to determine whether it satisfies user needs and intended use in its actual or representative context. Common question: **Are we building the right product?** |
-| Requirement | A documented, necessary, unambiguous, feasible, verifiable statement of a capability, quality, constraint, or condition. |
-| Baseline | An approved and version-controlled set of artifacts that can be changed only through controlled change management. |
-| Traceability | A documented relationship between needs, requirements, design elements, code, tests, defects, and release evidence. |
-| Test level | A defined scope of testing, such as unit, integration, system, or acceptance testing. |
+| Acceptance criteria | Observable conditions or thresholds used by an authorized stakeholder to decide whether a requirement, increment, or product outcome is acceptable. |
+| Baseline | An approved, identified, and version-controlled work product or set of work products that may be changed only through controlled change management. |
+| Change request | A formally recorded proposal to modify a requirement, design, implementation, test, configuration item, or release baseline. |
+| Configuration item | A work product or resource selected for configuration control because its identity, version, or relationships must be managed. |
+| Entry criteria | Conditions that must be satisfied before a phase, review, test cycle, or gate may begin. |
+| Exit criteria | Conditions and evidence that must be satisfied before a phase, review, test cycle, or gate may be considered complete. |
+| Quality gate | A documented decision point at which defined entry/exit criteria, evidence, risks, and unresolved findings are evaluated by an authorized decision-maker. |
+| Release candidate | A uniquely identified build or package proposed for release and subject to final verification, validation, and authorization. |
+| Requirement | A documented, necessary, clear, feasible, traceable, and verifiable statement of a capability, quality, constraint, or condition. |
+| SBOM | Software Bill of Materials: a structured inventory of software components and dependencies included in a product or release. |
+| Stakeholder need | A capability, outcome, concern, or constraint that a stakeholder expects the system or service to address. |
+| Technical debt | A recorded consequence of a design or implementation choice that may increase future change cost, complexity, or risk. |
 | Test case | A documented set of preconditions, inputs, actions, and expected results used to assess a specified behavior or property. |
-| Work product | Any project artifact, including requirements, models, source code, test scripts, reports, or release records. |
-| Quality gate | A decision point at which defined entry and exit criteria are evaluated before proceeding. |
-| Change request | A formally recorded proposal to modify a baselined requirement, design, implementation, test, or release item. |
+| Test level | A grouping of test activities by the scope of the test object, such as component/unit, integration, system, or acceptance. |
+| Test oracle | A source or method used to determine whether an observed test result is correct, such as a specification, invariant, independent calculation, reference implementation, or approved threshold. |
+| Test type | A grouping by test objective or quality characteristic, such as functional, performance, security, usability, accessibility, or reliability testing. A test type may be applied at multiple test levels. |
+| Traceability | A documented relationship between stakeholder needs, requirements, design elements, implementation items, tests, defects, and release evidence. |
+| Validation | Evaluation, using objective evidence, that a product or system fulfils stakeholder needs and intended use in its actual or representative context. |
+| Verification | Evaluation, using objective evidence, that a work product or system conforms to specified requirements, design definitions, or other approved criteria. |
+| V-Model | A lifecycle model that pairs definition/design levels with corresponding verification and validation activities. |
+| Work product | Any project artifact, including requirements, models, architecture decisions, source code, test scripts, reports, and release records. |
 
 ---
 
@@ -127,7 +154,36 @@ The V-Model is often presented as a sequential structure, but teams may iterate 
 
 Important results must be reproducible from identified versions of source code, build tools, dependencies, configuration, test data, and environments. Test conclusions must reference the build and conditions under which they were obtained.
 
+### 7.9 Independence Must Match Risk
+
+The independence of reviews, tests, and approval decisions must be proportionate to the consequence of failure and applicable obligations. Independence may range from peer review within a small team to a separate verification team or an external assessor. The project must document the rationale where independence is a material assurance control.
+
+### 7.10 Operational Quality Is Product Quality
+
+The product is not complete merely because it passes pre-release tests. Deployability, observability, recoverability, maintainability, supportability, and controlled retirement must be designed and assessed as lifecycle concerns.
+
+### 7.11 No Evidence, No Claim
+
+A project must not claim that a requirement is satisfied, a test has passed, a control is implemented, or a release is approved without identifiable evidence and an accountable decision. Verbal assurance may support a discussion, but it does not replace required project records.
+
 ---
+
+## Document Navigation
+
+| Part | Content | Primary question answered |
+|---|---|---|
+| Front matter | Purpose, scope, terms, and principles | Why does this methodology exist and how is it governed? |
+| I | Lifecycle structure | How does the V-Model work and how are its levels paired? |
+| II | Definition and design (P0–P4) | What is needed and how is the solution specified? |
+| III | Realization (P5) | How is the approved design implemented and built? |
+| IV | Verification and validation (P6–P9) | What evidence shows conformance and fitness for use? |
+| V | Release and product lifecycle (P10–P11) | How is the product deployed, operated, maintained, and retired? |
+| VI | Cross-cutting engineering controls | Which controls preserve quality, security, risk management, and traceability? |
+| VII | Governance, metrics, and tailoring | Who decides, how is progress measured, and how is the method adapted? |
+| VIII | Project artifacts | Which records and engineering artifacts should be maintained? |
+| IX | Practical execution procedure | How is the lifecycle applied from initiation to operation? |
+| X | Checklists and templates | What reusable controls and record structures are available? |
+| XI | Misinterpretations, standards, and completion | What must be avoided, and when is a release complete? |
 
 # Part I — Lifecycle Structure
 
@@ -152,6 +208,20 @@ The exact names and number of engineering levels may vary by organization. This 
 | Implementation | Code review, static analysis, build checks, and developer tests | Is the implementation internally consistent, buildable, maintainable, and compliant with engineering standards? |
 
 The mapping is not a claim that each test level can prove every aspect of its paired artifact. Reviews, analysis, inspection, simulation, and operational evidence may also be required.
+
+### 8.1.1 Test Levels and Test Types Are Different Concepts
+
+The V-shaped right branch describes **test levels**: component/unit, integration, system, and acceptance. Test **types** describe what is being evaluated. Functional, performance, security, usability, compatibility, reliability, resilience, accessibility, and recovery tests can be performed at one or more levels where meaningful. For example, security testing may include component-level input validation, integration-level trust-boundary tests, system-level penetration testing, and operational security validation.
+
+A project must not treat every test type as a separate V-Model phase. The test strategy identifies the levels, types, techniques, coverage objectives, and evidence needed for the product's risks.
+
+### 8.1.2 Verification and Validation Are Related but Not Interchangeable
+
+Verification asks whether a specified work product or system conforms to its specification. Validation asks whether the product fulfils stakeholder needs and intended use. Requirements and design artifacts should themselves be validated before they are baselined; software validation should not be postponed until the final acceptance event. Acceptance testing is an important validation activity, but it is not the only possible validation method.
+
+### 8.1.3 The Implementation Point Is Not a Testing Level
+
+Implementation sits at the bottom of the V. Code review, static analysis, build checks, and developer tests provide implementation assurance and feed component verification. They do not replace formal component, integration, system, or acceptance evidence where those levels are applicable.
 
 ### 8.2 The V-Model Is a Traceability Structure, Not Just a Diagram
 
@@ -180,6 +250,21 @@ A link may be one-to-many or many-to-many. The project must record justified exc
 
 P0 and P10–P11 are lifecycle governance and operations activities that surround or extend the central V. They are included to support end-to-end delivery.
 
+### 9.1 Lifecycle Execution Rules
+
+1. **Use increments when useful.** A product may pass through the V-model repeatedly for releases, increments, major features, or changed subsystems. Each increment must have an identifiable scope and evidence set.
+2. **Allow justified concurrency.** Architecture, requirements refinement, test design, implementation of independent components, and operational planning may overlap when dependencies are understood and provisional decisions are controlled.
+3. **Maintain baselines at useful boundaries.** A baseline may cover a whole product, a subsystem, an interface, or an increment. The scope and approval state must be clear.
+4. **Re-enter affected phases after change.** A change is not automatically required to restart the entire lifecycle. Impact analysis determines which upstream decisions and downstream evidence must be revisited.
+5. **Separate progress from approval.** Completion of tasks does not itself authorize progression through a gate. A designated authority records the gate decision.
+6. **Keep the evidence chain intact.** Every release candidate must be linked to the source revision, build process, dependencies, configuration, test evidence, accepted deviations, and release decision.
+
+### 9.2 Lifecycle Variants and Applicability
+
+The V-Model can be applied to greenfield development, product enhancement, replacement systems, embedded software, software-intensive systems, platform engineering, and maintenance. For systems containing hardware, cloud infrastructure, third-party services, or operational procedures, the software V must be coordinated with the broader system lifecycle. The project must identify system-level dependencies that cannot be verified by software tests alone.
+
+A V-model diagram is a planning and traceability aid; it must not be interpreted as proof that all work is strictly sequential or that a single fixed sequence is suitable for every project.
+
 ---
 
 # Part II — Definition and Design (Left Side)
@@ -189,6 +274,16 @@ P0 and P10–P11 are lifecycle governance and operations activities that surroun
 ### 10.1 Purpose
 
 Establish why the project exists, who is accountable for it, what boundaries apply, which risks matter, and how decisions and evidence will be managed. This phase prevents development from beginning without an agreed problem statement, realistic constraints, or clear authority.
+
+#### Entry Criteria
+
+- A business request, opportunity, incident, contractual obligation, regulatory trigger, or other documented reason for considering the work exists.
+- A requester, sponsor, or interim decision owner is identified, or the organization's intake process assigns one.
+- Any immediately known constraints, deadlines, or dependencies are made available for initial assessment.
+
+#### Accountable Role and Contributors
+
+The Sponsor or authorized Portfolio/Business Owner is accountable for project initiation. The Product Owner, Project/Delivery Manager, architecture, engineering, finance, security, privacy, legal, and operations representatives contribute as relevant.
 
 ### 10.2 Required Activities
 
@@ -240,6 +335,16 @@ Proceed when the project has an authorized sponsor or owner, a sufficiently clea
 ### 11.1 Purpose
 
 Discover, reconcile, and document what stakeholders need from the product and the outcomes they expect. This phase defines **why** the product is needed and **what success means** from the stakeholder perspective.
+
+#### Entry Criteria
+
+- G0 is approved, or the project has an explicitly authorized equivalent initiation decision.
+- The problem statement, preliminary scope, key stakeholders, and relevant constraints are available.
+- Stakeholder discovery authority and access to representative users or proxies are established.
+
+#### Accountable Role and Contributors
+
+The Product Owner or designated stakeholder representative is accountable for the needs baseline. Business Analysts, user representatives, architects, operations, security/privacy specialists, and accessibility specialists contribute as relevant.
 
 ### 11.2 Required Activities
 
@@ -303,6 +408,15 @@ Acceptance test planning begins in this phase. Define candidate acceptance scena
 
 Translate stakeholder needs into a structured, complete, and verifiable specification of what the system must do and the conditions under which it must operate. This phase establishes the system-level contract used by architecture, implementation, system testing, and acceptance planning.
 
+#### Entry Criteria
+
+- Stakeholder needs have been reviewed and baselined or are controlled as an approved evolving set.
+- Scope boundaries, key user scenarios, constraints, and acceptance intent are sufficiently understood.
+
+#### Accountable Role and Contributors
+
+The Requirements Lead or System Engineer is accountable for the system requirements baseline. Product, architecture, development, test, security, privacy, data, and operations representatives contribute.
+
 ### 12.2 Required Activities
 
 1. Define system boundaries, external actors, interfaces, and operating environments.
@@ -365,6 +479,15 @@ System test planning begins here. Define system-level test conditions, coverage 
 ### 13.1 Purpose
 
 Define the system's major structural elements and their relationships. Architecture explains how the system will satisfy its system requirements by organizing responsibilities, boundaries, dependencies, communication, deployment, and key technical decisions.
+
+#### Entry Criteria
+
+- The system requirements baseline is approved or the project has explicitly identified the provisional requirements on which architecture work depends.
+- Major quality attributes, external interfaces, constraints, and high-risk scenarios are known.
+
+#### Accountable Role and Contributors
+
+The System or Software Architect is accountable for the architecture baseline. Technical leads, requirements, development, test, security, data, infrastructure, and operations specialists contribute.
 
 ### 13.2 Required Activities
 
@@ -432,6 +555,16 @@ Integration test planning begins during architecture design. Identify component 
 
 Translate the approved architecture into precise, implementation-ready specifications for individual components, modules, classes, functions, data structures, algorithms, and local interfaces.
 
+#### Entry Criteria
+
+- The relevant architecture and interface contracts are approved or explicitly marked as controlled provisional baselines.
+- Requirements allocated to the component or increment are identifiable.
+- Technology, coding, security, and integration constraints are available.
+
+#### Accountable Role and Contributors
+
+The Technical Lead or Component Designer is accountable for detailed design. Developers, testers, architects, security specialists, and data specialists contribute as needed.
+
 ### 14.2 Required Activities
 
 1. Specify component responsibilities and public and internal interfaces.
@@ -482,6 +615,16 @@ Unit and component test design is completed or brought to an implementation-read
 
 Implement the approved design as working software while preserving traceability, code quality, security, reproducibility, and integration readiness.
 
+#### Entry Criteria
+
+- The required detailed design is implementation-ready, or unresolved design questions are explicitly tracked and authorized for iterative resolution.
+- Repository access, toolchain, coding standards, dependency policy, and relevant test expectations are established.
+- Work items are linked to approved requirements or controlled change records.
+
+#### Accountable Role and Contributors
+
+The Technical Lead is accountable for implementation integrity. Developers, build/release engineers, reviewers, security specialists, and test engineers contribute.
+
 ### 15.2 Required Activities
 
 1. Establish or confirm source repositories, branching strategy, permissions, and configuration controls.
@@ -506,6 +649,44 @@ Implement the approved design as working software while preserving traceability,
 - Generated code and configuration must have clear ownership and reproducible generation steps.
 - Workarounds and deviations must be documented and approved at the appropriate level.
 - A successful build must be distinguishable from a tested or releasable build.
+
+### 15.3.1 Repository and Change Workflow
+
+The project must define a source-control workflow appropriate to team size and release risk. At minimum:
+
+- All production source code, build definitions, infrastructure-as-code, tests, and relevant configuration must be version-controlled.
+- Each change must be attributable to an author, a work item or change request, and a reviewed source revision.
+- Branching and merge rules must define protected branches, required checks, review requirements, and release-tagging conventions.
+- Direct changes to protected release branches must be restricted to authorized exceptional procedures.
+- Merge requests or pull requests must include scope, rationale, test evidence, risk notes, and linked work items.
+- The review must consider correctness, readability, security, maintainability, performance implications, and test adequacy.
+- Emergency changes must be recorded retrospectively within the organization's defined emergency-change window and must receive required verification.
+
+The methodology does not mandate trunk-based development, Git Flow, release branches, or a particular platform. The selected workflow must support controlled integration and reproducible release identification.
+
+### 15.3.2 Coding and Component Engineering
+
+The project must maintain language- and platform-specific engineering standards. The standards should cover naming, formatting, modularity, error handling, resource lifecycle, concurrency, logging, input validation, API compatibility, deprecation, documentation, and prohibited practices.
+
+Implementation should favor clear responsibilities, low unnecessary coupling, explicit interfaces, manageable complexity, and testable behavior. Design patterns and abstractions must be used to solve identified problems, not applied mechanically. Critical algorithms, security-sensitive code, concurrency logic, and complex state transitions require additional review and targeted tests.
+
+### 15.3.3 Dependency and Supply-Chain Control
+
+The project must identify direct and transitive dependencies, approved sources, license obligations, support status, known vulnerabilities, and update policy. Dependency versions must be controlled; lockfiles or equivalent resolution records should be committed where supported. High-risk dependencies require review before adoption. A release should include an SBOM when required by contract, regulation, customer expectation, or the project's risk policy.
+
+Build and package processes must not silently download unpinned, untrusted, or mutable dependencies. Secrets must be injected through an approved secret-management mechanism and must not be stored in source repositories, build logs, or artifacts.
+
+### 15.3.4 Continuous Integration and Build Integrity
+
+Every integration to a protected branch should trigger a repeatable pipeline that performs the checks appropriate to the change. Typical checks include compilation, formatting, linting, unit tests, static analysis, dependency scanning, secret scanning, license checks, and selected contract/integration tests. The pipeline must publish identifiable results and fail or block progression when a mandatory check fails.
+
+Build records should identify at least the source revision, build pipeline/version, toolchain, dependency resolution, build parameters, and produced artifact digest. Release artifacts should be immutable after approval. Where the product risk warrants it, use signed commits or tags, signed artifacts, provenance attestations, and controlled artifact repositories.
+
+A reproducible build is preferred. Where full bit-for-bit reproducibility is not practical, the project must document the known sources of variability and retain enough information to reconstruct the build process and verify artifact integrity.
+
+### 15.3.5 Implementation Definition of Ready
+
+A work item is ready for implementation when its intent, acceptance criteria, relevant dependencies, affected interfaces, design direction, security/privacy implications, and test approach are understood to a level appropriate for its risk. Any intentionally unresolved design details must have an owner and a decision deadline.
 
 ### 15.4 Expected Inputs
 
@@ -538,6 +719,16 @@ A component is ready for formal component verification when it builds successful
 ### 16.1 Purpose
 
 Verify that individual units or components behave according to their detailed design, local requirements, and interface contracts. This is the first formal test level on the right side of the V.
+
+#### Entry Criteria
+
+- The component build and source revision are uniquely identified.
+- Required code reviews, static checks, and test prerequisites are complete or have authorized dispositions.
+- The unit/component test specification, test data, and execution environment are available.
+
+#### Accountable Role and Contributors
+
+The Component Owner and designated Test Lead are accountable for component verification evidence. Developers and independent reviewers contribute; independence is selected according to risk.
 
 ### 16.2 Required Activities
 
@@ -593,6 +784,15 @@ A component passes when all mandatory component tests pass, failures are resolve
 
 Verify that integrated components and subsystems interact correctly and conform to their defined interfaces, protocols, data contracts, sequencing rules, and architectural responsibilities.
 
+#### Entry Criteria
+
+- Required component versions have passed the applicable component checks or have an approved, documented exception.
+- The integration baseline, interface contracts, integration order, environment, and test data are identified.
+
+#### Accountable Role and Contributors
+
+The Integration Lead is accountable for integration verification. Component owners, developers, test engineers, architects, infrastructure, and security specialists contribute.
+
 ### 17.2 Required Activities
 
 1. Define and control the integration sequence and configuration.
@@ -646,6 +846,16 @@ Proceed when mandatory integration scenarios pass, critical interfaces and data 
 
 Verify the complete integrated system against the approved system requirements and system-level constraints. System testing evaluates the behavior and quality of the product as a whole, not merely the correctness of individual components.
 
+#### Entry Criteria
+
+- The integrated system baseline is stable and uniquely identified.
+- System test plans, requirement coverage, test data, environment, and acceptance thresholds are approved.
+- Critical dependencies and known integration limitations are understood.
+
+#### Accountable Role and Contributors
+
+The QA/Test Lead is accountable for system verification evidence. Developers, product, operations, security, performance, accessibility, and specialist test teams contribute as required.
+
 ### 18.2 Required Activities
 
 1. Execute end-to-end functional tests against system requirements.
@@ -692,6 +902,16 @@ A system may pass verification and still fail stakeholder validation. The projec
 ### 19.1 Purpose
 
 Confirm that the product satisfies stakeholder needs, business outcomes, and intended use in the target or a representative operational context. Acceptance testing is the principal validation activity at the end of the V.
+
+#### Entry Criteria
+
+- System verification has met G8 or any remaining deviations have a documented, authorized disposition.
+- Acceptance criteria, representative users, decision authority, environment, and acceptance scope are agreed.
+- The release candidate and known issues are available for review.
+
+#### Accountable Role and Contributors
+
+The authorized Acceptance Authority is accountable for the acceptance decision. Product Owner, representative users, operations, QA, support, and relevant compliance stakeholders participate.
 
 ### 19.2 Required Activities
 
@@ -743,6 +963,16 @@ The product may be recommended for release when agreed acceptance criteria are s
 
 Move an accepted and release-approved software version into its target environment in a controlled, secure, supportable, and reversible manner where practical.
 
+#### Entry Criteria
+
+- G9 acceptance/validation is recorded where acceptance is required for release.
+- The release candidate, release scope, intended environments, and required approvals are identified.
+- Deployment, rollback, support, monitoring, and communication arrangements are ready.
+
+#### Accountable Role and Contributors
+
+The Release Manager or designated Release Authority is accountable for release control. Operations/SRE, QA, development, security, product, and configuration management contribute.
+
 ### 20.2 Required Activities
 
 1. Confirm that release entry criteria and approval authorities are satisfied.
@@ -756,6 +986,12 @@ Move an accepted and release-approved software version into its target environme
 9. Perform smoke tests and post-deployment verification.
 10. Monitor initial operation and compare observed behavior with release expectations.
 11. Record deployment outcome and any deviations.
+
+### 20.2.1 Deployment Strategy and Rollback Triggers
+
+Select a deployment method appropriate to system risk and operational constraints. Options may include in-place, rolling, blue/green, canary, phased, feature-flagged, or offline deployment. The selected strategy must define compatibility requirements, migration ordering, health checks, traffic shifting, monitoring, rollback or roll-forward conditions, and decision authority.
+
+Rollback must not be treated as a universal substitute for safe migration. Database or data-format changes may be irreversible; where rollback is not technically safe, define forward-recovery, backup restoration, compatibility windows, and data reconciliation procedures.
 
 ### 20.3 Required Outputs
 
@@ -779,6 +1015,15 @@ The release is complete when the approved version is deployed or made available 
 
 Maintain the product's security, reliability, usefulness, and compliance throughout its operational life, while ensuring that changes remain traceable and verifiable. Plan controlled retirement when the product or a component reaches end of life.
 
+#### Entry Criteria
+
+- Operational ownership, support channels, system access, monitoring, backup/recovery, and maintenance responsibilities are assigned.
+- The deployed configuration and release documentation are available to the operating organization.
+
+#### Accountable Role and Contributors
+
+The Product/Service Owner is accountable for lifecycle continuity. Operations/SRE, support, engineering, security, data governance, and business owners contribute.
+
 ### 21.2 Required Activities
 
 - Monitor service health, performance, capacity, security, and user-impact indicators.
@@ -800,9 +1045,29 @@ Maintain the product's security, reliability, usefulness, and compliance through
 - Updated release and configuration records.
 - Retirement and data-disposition plan when applicable.
 
-### 21.4 Maintenance Rule
+### 21.4 Operational Quality and Service Objectives
+
+For services with ongoing operational responsibilities, define service-level indicators (SLIs) and service-level objectives (SLOs) where appropriate. Examples include availability, request latency, error rate, successful job completion, data freshness, recovery time, and support responsiveness. Thresholds must be derived from stakeholder and operational needs, not copied without context. Alerting should be actionable and linked to operational ownership and runbooks.
+
+### 21.5 Maintenance Rule
 
 A maintenance change must receive impact analysis proportionate to its risk. A small code change may still affect system behavior, security, interfaces, performance, data integrity, or acceptance criteria. The project must select the affected V-Model levels and document why unaffected levels do not require repetition.
+
+### 21.6 Retirement Completion Criteria
+
+Retirement is complete only when the authorized service or product owner has approved the retirement outcome and the applicable obligations below have been addressed:
+
+- Users, customers, dependent teams, and other affected stakeholders have been notified and provided with a transition path where required.
+- Replacement, migration, export, archival, or transfer of data has been completed and verified where applicable.
+- Data retention, legal hold, privacy, and secure-disposal requirements have been satisfied and evidenced.
+- Access rights, credentials, certificates, tokens, secrets, integrations, scheduled jobs, and service accounts that are no longer needed have been revoked or decommissioned.
+- Infrastructure, hosting, subscriptions, licenses, third-party services, and contractual dependencies have been closed, transferred, or retained under an approved plan.
+- Monitoring, alerting, support routes, and public endpoints have been disabled or redirected safely.
+- Required source, build, configuration, test, release, and operational records have been archived for the defined retention period.
+- Residual risks, unresolved obligations, and ownership of retained assets or data have been formally assigned.
+- A retirement report and final authorization record have been stored under configuration control.
+
+The project must not treat service shutdown alone as evidence that retirement is complete.
 
 ---
 
@@ -898,6 +1163,37 @@ A test case should include, where applicable:
 - Environment, software version, and execution date.
 - Author, reviewer, and any deviation record.
 
+### 23.3.1 Test Levels, Test Types, and Test Techniques
+
+The project test strategy must make three concepts explicit:
+
+- **Level:** the scope of the object under test (component/unit, integration, system, acceptance).
+- **Type:** the objective or quality characteristic being evaluated (functional, performance, security, usability, accessibility, reliability, resilience, compatibility, recovery, installation, or other applicable type).
+- **Technique:** the method used to design or execute tests (equivalence partitioning, boundary-value analysis, decision tables, state-transition testing, exploratory testing, property-based testing, fuzzing, model-based testing, fault injection, or other suitable technique).
+
+A test suite may cover multiple types at multiple levels. The test plan must identify which types are required at which levels and why.
+
+### 23.3.2 Test Design and Coverage Principles
+
+- Derive tests from requirements, architecture, detailed design, risks, interfaces, and failure modes.
+- Define expected results before execution. An oracle may be a specification, invariant, independent calculation, reference implementation, approved user observation, or measurable threshold.
+- Cover normal, boundary, invalid, exceptional, failure, recovery, and security-relevant behavior according to risk.
+- Use risk-based prioritization when exhaustive testing is impossible; document residual coverage gaps.
+- Distinguish code coverage from requirement coverage, risk coverage, interface coverage, and scenario coverage.
+- Do not treat a coverage percentage as proof that the test suite is effective.
+- Include regression tests for defects whose recurrence would matter.
+- Keep test data, expected results, and environment definitions under appropriate control.
+
+### 23.3.3 Test Independence and Witnessing
+
+The project must define who designs, executes, reviews, and approves tests. For low-risk work, developer testing and peer review may be sufficient. For high-risk, safety-related, security-critical, regulated, or contractually constrained work, a more independent test role, witnessed execution, or external assessment may be required. The required level of independence and its rationale must be recorded.
+
+### 23.3.4 Test Pyramid and Automation Balance
+
+Automation should provide fast, reliable feedback at the lowest practical level, while preserving enough end-to-end testing to demonstrate integrated behavior. A project may use a test pyramid, trophy, or other distribution model; no single shape is mandatory. The strategy must avoid both extremes: an excessive number of brittle end-to-end tests and an abundance of isolated unit tests that fail to exercise important system interactions.
+
+Automated tests must be maintained as software assets. Flaky tests must be triaged, repaired, quarantined under controlled rules, or retired with rationale; they must not be silently ignored. Test automation code should receive appropriate review, version control, and reliability checks.
+
 ### 23.4 Test Status Definitions
 
 Use consistent status definitions throughout the project:
@@ -909,7 +1205,13 @@ Use consistent status definitions throughout the project:
 - **Not Applicable:** an authorized decision establishes that the test does not apply, with rationale.
 - **Waived:** an authorized decision permits a known deviation from the test or acceptance criterion, with risk recorded.
 
-A blocked, waived, or not-applicable test must not be counted as passed.
+A blocked, waived, or not-applicable test must not be counted as passed. Reports must show these statuses separately and identify any approval supporting a waiver or not-applicable decision.
+
+### 23.5 Test Execution Control
+
+Before a formal execution cycle, the test lead must confirm the approved test scope, build identifier, environment, data set, dependencies, access, execution procedure, defect workflow, and evidence repository. During execution, results must be recorded against the actual tested version and configuration. When a test is repeated after a fix, the record must identify the new build or component version and preserve the original failure history.
+
+A test cycle is not complete until results are reconciled, blocked and not-run tests are explained, defects are linked, coverage is updated, and a test summary is approved by the designated authority.
 
 ---
 
@@ -950,6 +1252,14 @@ A project may define its own severity scale. A practical scale is:
 
 Severity and priority are different. Severity describes impact; priority describes the order or urgency of resolution.
 
+### 24.4 Quality Assurance and Quality Control
+
+**Quality assurance (QA)** provides confidence that appropriate processes and controls are defined and followed. **Quality control (QC)** evaluates actual work products and product behavior against criteria. Testing is a QC activity; test process audits, process reviews, and quality planning are QA activities. A project may combine roles in a small team, but it must understand and perform both functions.
+
+### 24.5 Review Exit Conditions
+
+A review is closed only when its findings are corrected, accepted with documented rationale by an authorized owner, or transferred into a controlled action register with owner and due date. A review marked complete without a disposition for blocking findings is not an acceptable gate input.
+
 ---
 
 ## 25. Risk Management
@@ -971,6 +1281,24 @@ Identify and manage uncertainty that could affect product quality, delivery, sec
 
 Prioritize test effort based on factors such as consequence of failure, likelihood, complexity, novelty, dependency count, exposure, data sensitivity, and history of defects. High-risk functions require stronger test design, more independent review, and more persuasive evidence.
 
+### 25.4 Risk Treatment Workflow
+
+For each material risk, the owner must:
+
+1. Describe the cause, uncertain event, and potential consequence.
+2. Assess likelihood and impact using the project's defined scale.
+3. Identify the affected requirements, architecture, components, users, operations, and releases.
+4. Select a treatment: avoid, reduce, transfer/share, or accept.
+5. Define actions, owners, due dates, and evidence of completion.
+6. Reassess residual risk after treatment.
+7. Obtain acceptance from an authority with suitable accountability when residual risk remains above normal tolerance.
+
+Risk scores are decision aids, not objective truth. The project must preserve the rationale for decisions involving severe consequences even when a numerical score appears low.
+
+### 25.5 Risk Triggers and Escalation
+
+The project must define triggers for escalation, such as a critical vulnerability, suspected data exposure, loss of a key supplier, repeated build instability, failure of a safety-related control, missed acceptance threshold, or risk exposure above tolerance. Escalation must identify the decision required, the deadline, and the authority empowered to decide.
+
 ---
 
 ## 26. Change and Configuration Management
@@ -986,6 +1314,16 @@ The project must identify and control the versions of artifacts needed to reprod
 - Infrastructure and deployment configuration.
 - Test scripts, test data definitions, and environments.
 - Release packages, manifests, and operational instructions.
+
+### 26.1.1 Configuration Identification and Baseline Control
+
+Each controlled item must have a unique identifier or unambiguous repository reference, version/status, owner, and relationship to the product or increment. Baseline records must identify exactly which versions are approved. A mutable branch name or unqualified "latest" reference is not sufficient evidence for a release or formal test result.
+
+The configuration record should cover source code, generated code, requirements, design, interfaces, build definitions, test assets, dependencies, deployment manifests, infrastructure definitions, feature flags, and release documentation as applicable.
+
+### 26.1.2 Baseline Audits and Release Integrity
+
+For significant releases, perform a configuration audit to confirm that the package contents match the approved release manifest, required changes are included, unauthorized items are absent, and the tested artifact is the artifact being released. Record artifact digests or equivalent integrity identifiers where supported.
 
 ### 26.2 Change Request Procedure
 
@@ -1022,6 +1360,30 @@ Minimum expectations include:
 
 A successful functional test suite does not establish that a system is secure or compliant. Those claims require their own defined criteria and evidence.
 
+### 27.1 Security and Privacy Lifecycle Activities
+
+| Lifecycle point | Minimum consideration | Typical evidence |
+|---|---|---|
+| P0 | Applicable obligations, data classification, security ownership, risk tolerance | Compliance applicability record, initial risk register |
+| P1–P2 | Security/privacy needs, misuse cases, data purpose and retention, identity and access expectations | Security/privacy requirements and acceptance criteria |
+| P3 | Threat model, trust boundaries, security architecture, privacy controls, resilience | Threat model, security architecture, decision records |
+| P4–P5 | Secure design, input validation, authorization, secret handling, dependency control, secure coding | Design review, code review, SAST/SCA/secret scan results |
+| P6–P8 | Component, interface, system, vulnerability, and abuse-case testing | Security test cases and assessment reports |
+| P9–P10 | Residual-risk acceptance, release vulnerability status, secure deployment and operational readiness | Security release assessment, approval record |
+| P11 | Monitoring, vulnerability response, patching, incident handling, access review, secure disposal | Incident records, patch evidence, operational security reports |
+
+### 27.2 Threat Modeling and Secure Design
+
+The project should conduct threat modeling at a level proportionate to exposure and consequence. The model should identify assets, actors, trust boundaries, entry points, data flows, misuse/abuse cases, threat scenarios, controls, and residual risks. Threat models must be revisited when architecture, interfaces, dependencies, deployment topology, or threat exposure changes materially.
+
+### 27.3 Vulnerability and Dependency Response
+
+Define how vulnerabilities are identified, triaged, prioritized, remediated, verified, disclosed where required, and monitored after release. The policy must identify severity criteria, remediation targets, exceptions, escalation, and the authority that may accept residual exposure. Dependency scanning is a supporting control; it does not replace assessment of exploitability, reachability, compensating controls, or vendor advisories.
+
+### 27.4 Privacy and Sensitive Data
+
+When personal or otherwise sensitive data is involved, identify purpose, lawful basis or other applicable authority, data minimization, access, retention, deletion, transfer, logging, and incident obligations with the relevant privacy/legal specialists. Test environments must use synthetic or appropriately protected data wherever feasible.
+
 ---
 
 ## 28. Test Environments and Test Data
@@ -1044,6 +1406,18 @@ Environments should be reproducible where practical. Differences between test an
 ### 28.3 Environment Readiness
 
 Before test execution, confirm that the environment is available, configured, monitored, access-controlled, sufficiently isolated, and populated with the required data and dependencies.
+
+### 28.4 Environment Configuration and Parity
+
+Record the differences between test, staging, and production environments, including runtime versions, infrastructure sizing, network rules, identity providers, feature flags, external services, and data characteristics. Where exact parity is not feasible, assess which test conclusions may be affected and add compensating tests or production safeguards.
+
+### 28.5 Ephemeral and Containerized Environments
+
+Ephemeral, containerized, virtualized, and infrastructure-as-code environments may be used to improve repeatability. Their definitions, images, templates, and configuration must be version-controlled and scanned where appropriate. The project must not assume that containerization alone guarantees isolation, security, or production equivalence.
+
+### 28.6 Test Data Lifecycle
+
+The test data owner must define creation or acquisition, classification, authorization, masking/anonymization, access logging, refresh, retention, archival, and disposal. Test data must not contain real secrets or production credentials. Any approved use of production-derived data requires a documented assessment and protective controls.
 
 ---
 
@@ -1076,6 +1450,14 @@ A defect may be reopened if the correction fails retesting or causes a regressio
 
 For significant or recurring defects, analyze why the defect was introduced and why earlier controls did not detect it. Corrective action may involve clarifying requirements, revising design, improving coding standards, adding automated tests, changing reviews, or improving environments and tooling.
 
+### 29.4 Defect Severity and Priority
+
+Projects must define their own severity and priority scales. Severity should consider user impact, data integrity, security, safety, legal exposure, service availability, and recoverability. Priority should consider business urgency, release timing, workaround availability, and dependencies. The two values must not be conflated.
+
+### 29.5 Defect Closure Rules
+
+A defect may be closed as fixed only after the correction is verified on an identified build and the relevant regression scope is considered. It may be closed as duplicate, not reproducible, not a defect, deferred, or accepted only with a recorded rationale and approval. Deferred or accepted defects must remain visible in release notes or known-issue records when they affect users or operations.
+
 ---
 
 # Part VII — Governance, Metrics, and Tailoring
@@ -1099,6 +1481,35 @@ Small teams may assign several roles to one person, but decision authority and r
 | Operations / SRE | Defines operational requirements, deployment controls, monitoring, support, and recovery readiness. |
 | Configuration Manager | Controls baselines, versions, build/release identification, and configuration records. |
 | Acceptance Authority | Makes and records the formal acceptance decision. |
+
+### 30.1.1 Responsibility Assignment Principles
+
+Every major artifact, phase output, and gate decision must have one clearly accountable owner, even where several people contribute. Responsibility assignment must be explicit for requirement approval, architecture approval, code review, test approval, risk acceptance, release authorization, and operational acceptance.
+
+A lightweight RACI model may be used:
+
+- **R — Responsible:** performs the work.
+- **A — Accountable:** owns the outcome and makes or authorizes the decision. There should normally be one accountable role per decision.
+- **C — Consulted:** provides input before the decision.
+- **I — Informed:** receives the outcome.
+
+The project must maintain a project-specific responsibility matrix. A generic role table in this methodology does not assign actual people or authority.
+
+### 30.1.2 Suggested Decision Ownership
+
+| Decision / artifact | Accountable role (typical) | Required consultation (typical) |
+|---|---|---|
+| Project charter and scope | Sponsor / Product Owner | Project Manager, Architecture, Operations |
+| Stakeholder needs baseline | Product Owner / Acceptance Authority | Business Analysis, users, QA |
+| System requirements baseline | Requirements Lead / System Owner | Product, Architecture, Development, QA, Security |
+| Architecture baseline | System / Software Architect | Technical Lead, Security, Operations, QA |
+| Detailed design | Technical Lead / Component Owner | Architecture, Development, QA, Security |
+| Code merge | Designated code owner / Technical Lead | Peer reviewers, security as applicable |
+| Test strategy and test summary | QA / Test Lead | Product, Development, Operations, Security |
+| Residual risk acceptance | Authorized Risk Owner / Sponsor | Security, Legal, Product, Operations |
+| Stakeholder acceptance | Acceptance Authority | Representative users, Product, QA, Operations |
+| Production release | Release Authority | Operations, QA, Security, Product |
+| Operational ownership | Service / Operations Owner | Product, Engineering, Support |
 
 ### 30.1 Separation of Duties
 
@@ -1124,7 +1535,20 @@ A gate is a formal decision to proceed, rework, hold, or stop. It is not merely 
 | G9 | Acceptance / validation | Acceptance results, operational readiness, formal acceptance decision |
 | G10 | Release completion | Release approval, deployment evidence, post-deployment checks, operations handover |
 
-### 31.1 Gate Outcomes
+### 31.1 Gate Review Procedure
+
+For each gate, the phase owner prepares a gate package containing the applicable baseline identifiers, required deliverables, review findings, traceability/coverage status, open defects, risks, deviations, and proposed decision. The gate authority checks the evidence against the phase-specific exit criteria and records the decision.
+
+A gate review must answer:
+
+1. Are all required outputs present and identifiable?
+2. Have required reviews and tests been performed?
+3. Are findings and defects resolved or formally dispositioned?
+4. Are traceability links and coverage current?
+5. Are risks, assumptions, dependencies, and deviations understood?
+6. Is the next phase ready to begin without relying on undocumented assumptions?
+
+### 31.2 Gate Outcomes
 
 Each gate must have one recorded outcome:
 
@@ -1134,7 +1558,11 @@ Each gate must have one recorded outcome:
 - **On hold:** a dependency, risk, or decision prevents safe progression.
 - **Rejected / stopped:** the project or proposed approach is not authorized to proceed.
 
-A gate outcome must identify the approver, date, baseline version, unresolved actions, and any accepted risk.
+A gate outcome must identify the approver, date, baseline version, unresolved actions, and any accepted risk. An "approved with actions" decision must specify which actions are non-blocking, who owns them, when they are due, and what condition would revoke approval. Blocking criteria must not be waived by relabeling them as actions.
+
+### 31.3 Gate Re-entry and Reversal
+
+A gate may be reopened when new evidence invalidates an earlier decision, a significant defect or risk is discovered, a baseline changes materially, or an external obligation is found to be unmet. The gate authority must determine which prior decisions and downstream evidence are affected. Reopening a gate does not necessarily invalidate the whole project; the impact must be assessed and recorded.
 
 ---
 
@@ -1233,6 +1661,8 @@ The tailoring record must state:
 - The substitute control or evidence, if any.
 - The person approving the decision.
 - The date and applicable project baseline.
+- The risks introduced by the tailoring and the compensating controls.
+- The date or event that triggers reconsideration of the tailoring decision.
 
 ---
 
@@ -1270,6 +1700,14 @@ Pipeline success is evidence only for the checks actually executed. A green pipe
 
 For iterative delivery, baseline requirements and design at a controlled level of granularity. Each increment must identify the scope it changes, the tests that cover it, the evidence produced, and the release or deployment to which that evidence applies.
 
+### 34.3 Definition of Ready and Definition of Done
+
+A team may use a Definition of Ready (DoR) to determine whether a work item is sufficiently understood for implementation and a Definition of Done (DoD) to define the evidence required before work is considered complete. These team-level criteria supplement, but do not replace, phase exit criteria or release approval. The DoD should include linked acceptance criteria, review, automated checks, tests, documentation, security checks, and traceability as applicable.
+
+### 34.4 Continuous Delivery Does Not Remove Governance
+
+A continuous delivery pipeline may automate approvals for low-risk, pre-authorized changes, but the authorization model, policy, and evidence must remain explicit. Production deployment must be blocked when mandatory controls fail or required risk/acceptance decisions are missing. Automated policy decisions must be version-controlled and auditable.
+
 ---
 
 # Part VIII — Required Project Artifacts
@@ -1303,6 +1741,15 @@ The following register defines a recommended minimum set. A project may use diff
 | A-21 | Deployment and Rollback Plan | Controls deployment and recovery | Operations / Release Manager | P10 |
 | A-22 | Operational Readiness and Handover Record | Confirms support and operational ownership | Operations Lead | P9–P10 |
 | A-23 | Maintenance and Retirement Records | Controls ongoing changes and end-of-life actions | Product / Operations Owner | P11 |
+| A-24 | Verification and Validation Strategy | Defines test levels, test types, independence, coverage, and evidence principles | QA / Test Lead | P0–P2 |
+| A-25 | Security / Privacy Requirements and Threat Model | Records security/privacy obligations, threats, controls, and residual risk | Security / Privacy Lead | P1–P3 onward |
+| A-26 | Test Environment and Test Data Specification | Defines controlled environments, data, dependencies, and readiness | Test / Environment Lead | P2 onward |
+| A-27 | CI/CD and Build Pipeline Definition | Records automated build, test, security, and release controls | Build / DevOps Lead | P5 onward |
+| A-28 | Software Bill of Materials (SBOM) | Identifies release components and dependencies where required | Build / Security Lead | P5, P10 |
+| A-29 | Operational Service Specification / Runbook | Defines support, monitoring, recovery, and operational procedures | Operations / SRE | P3, P9–P11 |
+| A-30 | Release Verification and Configuration Audit | Confirms release contents match approved and tested baselines | Release / Configuration Manager | P10 |
+| A-31 | Risk Acceptance and Deviation Records | Makes exceptions and residual risk explicit and authorized | Risk Owner / Sponsor | All phases |
+| A-32 | Requirements Change / Impact Assessment | Records impact of changes across lifecycle artifacts and evidence | Requirements / Change Lead | All phases |
 
 ---
 
@@ -1653,6 +2100,202 @@ The system shall [specific, verifiable statement].
 [Tests, reviews, and results.]
 ```
 
+
+### 44.6 Test Plan Record
+
+```markdown
+# TEST-PLAN-[ID] — [Test Level / Scope]
+
+- Product / increment:
+- Test level:
+- Test owner:
+- Version / status:
+- Related requirements / risks / design baselines:
+
+## Objectives and Scope
+[What is included and excluded.]
+
+## Test Types and Techniques
+[Functional, performance, security, usability, reliability, etc.; methods selected.]
+
+## Entry and Exit Criteria
+[Conditions for starting and completing the test cycle.]
+
+## Environment and Data
+[Versions, configuration, dependencies, datasets, protection.]
+
+## Test Items and Approach
+[Components, interfaces, scenarios, automation, manual activities.]
+
+## Coverage and Prioritization
+[Requirement, risk, interface, scenario, and code coverage goals.]
+
+## Roles and Independence
+[Design, execution, review, approval.]
+
+## Defect and Retest Process
+[Workflow and severity/priority rules.]
+
+## Evidence and Reporting
+[Required logs, reports, approvals, and repositories.]
+
+## Risks, Assumptions, and Dependencies
+[Known limitations and mitigations.]
+```
+
+### 44.7 Defect Record
+
+```markdown
+# DEF-[ID] — [Defect Summary]
+
+- Status: New / Triaged / Assigned / In Progress / Resolved / Retest / Closed / Deferred
+- Severity:
+- Priority:
+- Reported by / date:
+- Owner:
+- Build / source revision:
+- Environment / configuration:
+- Related requirement / design / test:
+
+## Description and Impact
+[Observed problem and affected users or operations.]
+
+## Preconditions and Reproduction Steps
+[Repeatable steps, where applicable.]
+
+## Expected Result
+[Specified behavior.]
+
+## Actual Result
+[Observed behavior.]
+
+## Evidence
+[Logs, screenshots, traces, dumps, or measurements.]
+
+## Root Cause / Resolution
+[Cause, code or configuration change, and rationale.]
+
+## Retest and Regression Evidence
+[Build, tests executed, results.]
+
+## Disposition / Closure Approval
+[Fixed, duplicate, not a defect, deferred, accepted, or other approved state.]
+```
+
+### 44.8 Risk Record
+
+```markdown
+# RISK-[ID] — [Risk Title]
+
+- Owner:
+- Date identified / last reviewed:
+- Status: Open / Treating / Accepted / Closed
+- Likelihood:
+- Impact:
+- Exposure / rating:
+
+## Cause, Uncertain Event, and Consequence
+[Describe the complete risk statement.]
+
+## Affected Scope
+[Requirements, architecture, components, users, releases, operations.]
+
+## Treatment Decision
+[Avoid / Reduce / Transfer or Share / Accept.]
+
+## Actions
+| Action | Owner | Due date | Evidence | Status |
+|---|---|---|---|---|
+
+## Residual Risk and Approval
+[Remaining exposure and authorized acceptance.]
+```
+
+### 44.9 Release Record
+
+```markdown
+# RELEASE-[ID] — [Release Name]
+
+- Product / version:
+- Release authority:
+- Date / deployment window:
+- Source revision / tag:
+- Build identifier / artifact digest:
+- Environment(s):
+
+## Release Scope
+[Included changes and known exclusions.]
+
+## Verification and Acceptance Evidence
+[Links to test summaries, acceptance decisions, coverage, and approvals.]
+
+## Defects, Deviations, and Residual Risks
+[Open items, waivers, owners, and approvals.]
+
+## Security and Dependency Status
+[Vulnerability review, SBOM, licenses, security approval as applicable.]
+
+## Deployment and Rollback
+[Procedure, backup/migration, rollback trigger, owner.]
+
+## Operational Readiness
+[Monitoring, alerting, runbooks, support, recovery, communications.]
+
+## Approval and Outcome
+[Approved / Rejected / Deferred; approver and date.]
+```
+
+### 44.10 Operational Readiness Record
+
+```markdown
+# OPS-READY-[ID] — [Product / Service]
+
+- Service owner:
+- Operations owner:
+- Target environment:
+- Release / configuration baseline:
+
+## Readiness Checks
+- [ ] Monitoring, logging, tracing, and alerting are configured.
+- [ ] Service dashboards and service objectives are defined where applicable.
+- [ ] Support ownership, escalation, and incident procedures are active.
+- [ ] Backup, restore, recovery, and continuity procedures are tested as required.
+- [ ] Access, secrets, certificates, and privileged operations are controlled.
+- [ ] Capacity, performance, and dependency limits are understood.
+- [ ] Runbooks, architecture, and known issues are available.
+- [ ] Deployment, rollback, and emergency-change procedures are approved.
+- [ ] Data retention, privacy, and audit obligations are addressed.
+
+## Open Actions and Accepted Risks
+[Owner, due date, approval, and review condition.]
+
+## Handover Decision
+[Accepted / Conditional / Rejected; name, role, date.]
+```
+
+### 44.11 Traceability and Coverage Record
+
+```markdown
+# TRACE-[ID] — [Product / Increment]
+
+- Baseline date:
+- Source baseline:
+- Owner:
+
+| Upstream item | Derived / allocated item | Implementation item | Test case | Result / evidence | Status |
+|---|---|---|---|---|---|
+
+## Coverage Summary
+- Covered:
+- Not covered:
+- Not applicable (with rationale):
+- Waived (with approval):
+- Blocked / not run:
+
+## Orphan and Change Analysis
+[Unlinked requirements, tests, code, and impacted items.]
+```
+
 ---
 
 # Part XI — Common Misinterpretations and Anti-Patterns
@@ -1689,20 +2332,38 @@ The V-Model is often misunderstood. The following interpretations are incorrect:
 
 ## 47. Standards and Further Alignment
 
-This methodology is a practical lifecycle framework, not a claim of automatic compliance with any external standard. Projects subject to a standard, regulation, contract, or certification scheme must map their required processes and evidence explicitly.
+This methodology is a practical V-Model reference. It is not itself an ISO, IEC, IEEE, regulatory, or certification standard. A project subject to external obligations must identify applicable clauses, determine applicability, map each obligation to lifecycle activities and evidence, and obtain approval from the appropriate compliance or assurance authority. Naming a standard does not establish conformity.
 
-Depending on project context, useful reference frameworks may include:
+ISO/IEC/IEEE 12207:2026 defines a framework of software life-cycle processes but does not prescribe one specific life-cycle model or development methodology. It allows processes to be applied concurrently, iteratively, recursively, and incrementally, including in agile approaches. The organization or project remains responsible for selecting its life-cycle model and mapping applicable processes into it. This document is therefore a V-Model-oriented method for organizing project work and evidence; it is not a substitute for ISO/IEC/IEEE 12207 or a claim of conformity with it.
 
-- ISO/IEC/IEEE 12207 for software life cycle processes.
-- ISO/IEC/IEEE 15288 for system life cycle processes.
-- ISO/IEC/IEEE 29148 for requirements engineering.
-- ISO/IEC/IEEE 29119 for software testing.
-- ISO/IEC 25010 for product quality models.
-- ISO/IEC 27001 and related guidance for information security management.
-- OWASP guidance for application security practices.
-- Relevant domain-specific safety, medical, automotive, aerospace, financial, or public-sector requirements.
+The following publications are useful references. The status shown below reflects the official ISO catalogue information checked for this edition on **2026-12-25**. Projects must re-check the official catalogue before contractual or regulatory use because standards can be amended, revised, or withdrawn.
 
-The applicable edition, scope, and contractual status of each reference must be checked by the project. Merely naming a standard in project documentation does not establish compliance.
+| Reference | Relevant subject | Status / use in this methodology |
+|---|---|---|
+| [ISO/IEC/IEEE 12207:2026](https://www.iso.org/standard/90219.html) | Software life-cycle processes | Published second edition (2026-04). Principal reference for software lifecycle processes; replaces the withdrawn 2017 edition. |
+| [ISO/IEC/IEEE 15288:2023](https://www.iso.org/standard/81702.html) | System life-cycle processes | Published second edition (2023-05). Relevant when software is part of a broader system, product, or system-of-systems context. |
+| [ISO/IEC/IEEE 29148:2018](https://www.iso.org/standard/72089.html) | Requirements engineering | Published edition; at the review date, the third-edition DIS was under development. Use the published edition unless an organization explicitly authorizes draft material as guidance. |
+| [ISO/IEC/IEEE 29119-1:2022](https://www.iso.org/standard/81291.html) | Software testing — general concepts | Published second edition (2022-01). Useful for consistent testing terminology and concepts. |
+| [ISO/IEC/IEEE 29119-2:2021](https://www.iso.org/standard/79428.html) | Software testing — test processes | Published second edition (2021-10). Useful for test governance, management, and implementation processes. |
+| [ISO/IEC/25010:2023](https://www.iso.org/standard/25010) | Product quality model | Published second edition (2023-11). Useful for identifying and structuring product quality characteristics and evaluation criteria. |
+| [ISO/IEC/IEEE 15289:2019](https://www.iso.org/standard/74909.html) | Life-cycle information items and documentation | Published fourth edition (2019-07); the fifth-edition DIS was under development at the review date. Useful when defining the purpose and content of lifecycle records and documents. |
+| [ISO/IEC 27001:2022](https://www.iso.org/standard/27001) and [Amd 1:2024](https://www.iso.org/standard/88435.html) | Information security management systems | Published third edition (2022-10), with Amendment 1:2024. Relevant where an ISMS or contractual security-management obligation applies. |
+
+Additional references may include OWASP application-security guidance, domain-specific safety and assurance standards, accessibility standards, privacy and data-protection law, cloud and operational frameworks, and organization-specific secure-development policies. Their applicability must be determined by the project; no universal list can replace legal, regulatory, contractual, or domain analysis.
+
+### 47.1 Standards Mapping and Compliance Evidence
+
+For each applicable external obligation, maintain a mapping with at least:
+
+- Standard, regulation, contract, or policy identifier and edition.
+- Clause or requirement reference.
+- Applicability decision and rationale.
+- Responsible process, phase, role, or control.
+- Required work product or evidence.
+- Verification or audit method.
+- Compliance status, gap, corrective action, owner, and due date.
+
+Draft International Standards (DIS), Committee Drafts, working drafts, and other materials under development are not published International Standards. They may inform planning, but must not be represented as mandatory published requirements unless separately incorporated by a contract or authorized policy.
 
 ---
 
@@ -1726,6 +2387,8 @@ A project using this methodology may be considered complete for a defined releas
 
 A project may declare a controlled exception only through the defined approval process. An exception must identify the unmet condition, reason, impact, compensating control, residual risk, approver, and review or expiration condition.
 
+The Definition of Done is release-scoped. A product may continue to evolve after one release is complete; completion of a release does not mean that the product has reached the end of its lifecycle. The project must distinguish release completion, project closure, service transition, and final product retirement.
+
 ---
 
 ## 49. Final Philosophy
@@ -1738,10 +2401,20 @@ The model therefore treats development and testing as complementary parts of one
 
 **The governing principle is:** define before building, design for verification, verify at every level, validate against real needs, control every significant change, and release only when the evidence supports the decision.
 
+In practical terms, the V-Model is a discipline of connected decisions and proof. It asks the team to make intent explicit, turn intent into testable commitments, make design decisions reviewable, build from controlled inputs, test the product at the right levels, learn from operational feedback, and preserve the evidence needed to explain why a release was considered acceptable. Its strength is not bureaucracy or the shape of the diagram; its strength is the unbroken connection between **need, requirement, design, implementation, verification, validation, and operational outcome**.
+
 ---
 
 ## Document Revision History
 
 | Version | Date | Author | Description |
 |---|---|---|---|
-| 1.0.0 | 2026-12-25 | OpenAI | Initial comprehensive V-Model software development methodology. |
+| 1.0.0 | 2026-12-25 | OpenAI | Initial comprehensive methodology baseline. |
+| 1.1.0 | 2026-12-25 | OpenAI | Finalized edition: clarified lifecycle and test concepts; added phase entry criteria and accountability; expanded implementation, CI/CD, test governance, security, risk, configuration, gates, operational readiness, templates, and current standards references. |
+
+
+---
+
+## Document Maintenance Notice
+
+The document owner should review this methodology at least annually and after material changes to lifecycle standards, security requirements, regulatory obligations, engineering platforms, or organizational governance. Updates must be versioned, reviewed, and approved. Projects already using a prior approved version must assess whether changes in a new edition affect their baselines, contractual commitments, or required evidence.
