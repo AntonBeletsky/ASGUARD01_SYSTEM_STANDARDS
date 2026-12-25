@@ -1,9 +1,10 @@
 # Network, Internet & Infrastructure Engineering Framework
 
 **Document type:** Technology-agnostic infrastructure engineering reference  
-**Edition:** 1.0 — consolidated reference edition  
-**Status:** Completed reference document; subject to periodic technical review  
-**Last standards review:** 25 December 2026  
+**Edition:** 1.1 — corrected and expanded reference edition  
+**Status:** Reviewed and technically corrected reference document; subject to periodic technical review  
+**Last standards review:** 25 December 2026
+**Revision 1.1:** Corrects IPv6 DHCP/default-router guidance; expands routing resilience, multicast, telemetry, access-network technologies, infrastructure commissioning, and standards references.  
 **Primary file:** `network-infrastructure-design.md`  
 **Companion document:** `software-design.md`
 
@@ -24,13 +25,13 @@ The intended audience includes network engineers, system and infrastructure admi
 ### What this document includes
 
 - Network fundamentals, reference models, addressing, transport, and communication protocols.
-- Physical connectivity, Ethernet, switching, routing, wireless systems, and global Internet architecture.
+- Physical connectivity, Ethernet, switching, routing, IPv4/IPv6 configuration, wireless systems, telecommunications access technologies, and global Internet architecture.
 - Shared infrastructure services such as DNS, DHCP, IP address management, time synchronization, and network management.
 - Web and application delivery infrastructure, including TLS, proxies, load balancers, gateways, and content delivery.
 - Server hardware, operating platforms, virtualization, containers, clusters, and orchestration.
 - Storage, backup, replication, data centers, power, cooling, cloud platforms, and distributed infrastructure.
 - Network and infrastructure security, identity, access control, segmentation, supply-chain security, and hardening.
-- Performance, availability, capacity, resilience, recovery, observability, troubleshooting, automation, and governance.
+- Performance, availability, capacity, routing resilience, recovery, observability, troubleshooting, infrastructure testing and commissioning, automation, and governance.
 
 ### What this document deliberately excludes
 
@@ -79,11 +80,11 @@ Infrastructure and software are separate but interdependent engineering domains.
 
 1. [Networking Fundamentals](#1-networking-fundamentals) — communication, reference models, addressing, topology, and performance.
 2. [Network Architecture & Design](#2-network-architecture--design) — requirements, logical and physical design, segmentation, capacity, and validation.
-3. [Physical & Layer 2 Infrastructure](#3-physical--layer-2-infrastructure) — cabling, optics, Ethernet, switching, VLANs, and local connectivity.
-4. [IP Addressing & Routing](#4-ip-addressing--routing) — IPv4, IPv6, subnetting, forwarding, routing protocols, NAT, and multicast.
+3. [Physical & Layer 2 Infrastructure](#3-physical--layer-2-infrastructure) — cabling, optics, Ethernet, switching, VLANs, access media, and local connectivity.
+4. [IP Addressing & Routing](#4-ip-addressing--routing) — IPv4/IPv6 configuration, forwarding, routing resilience, NAT, and multicast.
 5. [Transport Layer & Network Protocols](#5-transport-layer--network-protocols) — TCP, UDP, QUIC, connection management, congestion, MTU, and QoS.
 6. [Internet Architecture & Global Connectivity](#6-internet-architecture--global-connectivity) — ISPs, autonomous systems, BGP, peering, transit, IXPs, and CDN.
-7. [Network Infrastructure Services](#7-network-infrastructure-services) — DNS, DHCP, IPAM, time services, authentication, discovery, and management.
+7. [Network Infrastructure Services](#7-network-infrastructure-services) — DNS, DHCP, IPAM, time services, authentication, discovery, and management protocols.
 8. [Web & Application Delivery Infrastructure](#8-web--application-delivery-infrastructure) — HTTP, TLS, web servers, proxies, load balancers, gateways, and edge delivery.
 9. [Wireless & Mobile Networking](#9-wireless--mobile-networking) — radio principles, Wi-Fi, roaming, cellular, IoT, and OT.
 10. [Server Systems & Operating Platforms](#10-server-systems--operating-platforms) — hardware, operating systems, filesystems, services, and hardening.
@@ -93,7 +94,7 @@ Infrastructure and software are separate but interdependent engineering domains.
 14. [Cloud & Distributed Infrastructure](#14-cloud--distributed-infrastructure) — cloud models, networking, regions, edge, distributed platforms, and cost.
 15. [Network & Infrastructure Security](#15-network--infrastructure-security) — security architecture, segmentation, firewalls, VPN, identity, and hardening.
 16. [Performance, Availability & Resilience](#16-performance-availability--resilience) — performance, capacity, HA, failover, continuity, and recovery.
-17. [Infrastructure Operations, Monitoring & Troubleshooting](#17-infrastructure-operations-monitoring--troubleshooting) — operations, telemetry, diagnosis, incidents, and runbooks.
+17. [Infrastructure Operations, Monitoring & Troubleshooting](#17-infrastructure-operations-monitoring--troubleshooting) — operations, telemetry, diagnosis, commissioning, incidents, and runbooks.
 18. [Infrastructure Automation & Programmability](#18-infrastructure-automation--programmability) — automation, configuration management, IaC, APIs, SDN, and GitOps.
 19. [Infrastructure Governance, Documentation & Lifecycle](#19-infrastructure-governance-documentation--lifecycle) — assets, changes, standards, providers, costs, and lifecycle.
 20. [Cross-Cutting Infrastructure Principles & Quality Attributes](#20-cross-cutting-infrastructure-principles--quality-attributes) — shared principles, trade-offs, and framework application.
@@ -294,6 +295,19 @@ Discovery protocols such as LLDP advertise device identity, capabilities, and ne
 
 Modern campus and data-center networks may use high-speed Ethernet, routed access, overlays, and fabrics to scale connectivity. Design decisions include link speeds, port breakout, optics, buffering, oversubscription, convergence, and operational telemetry. A fabric is not a guarantee of resilience: underlay reachability, control-plane stability, endpoint learning, and failure domains still need explicit design.
 
+### 3.12 Telecommunications Access and Last-Mile Technologies
+
+The access network connects a customer site, branch, building, or premises to a carrier or service-provider network. The available medium and technology strongly influence attainable bandwidth, latency, symmetry, contention, availability, service demarcation, and restoration time. Common access families include:
+
+- **Fiber to the premises and Passive Optical Networks (PON):** FTTH/FTTB deployments may use point-to-point fiber or shared optical distribution. GPON and XGS-PON are examples of PON families; capacity is shared across an optical distribution tree and depends on the provider design, split ratio, optical budget, and service profile.
+- **Cable access:** DOCSIS carries broadband services over hybrid fiber-coaxial networks. Performance and upstream/downstream characteristics depend on the DOCSIS generation, spectrum allocation, node architecture, and local contention.
+- **DSL:** xDSL technologies use copper telephone pairs. Reach, line condition, noise, and vectoring affect performance; availability and speed can vary significantly with loop length and plant quality.
+- **Fixed wireless and microwave:** Point-to-point or point-to-multipoint radio links can provide access where fiber is unavailable or as diverse backup. Line of sight, spectrum licensing, interference, weather, antenna alignment, and power resilience must be considered.
+- **Satellite access:** Geostationary and non-geostationary satellite systems have different latency, coverage, capacity, weather sensitivity, terminal requirements, and service characteristics.
+- **Carrier Ethernet and other managed WAN handoffs:** These provide defined service interfaces and service-level characteristics, but the provider's internal transport and actual physical path diversity must be verified contractually and operationally.
+
+A design should record the provider, service identifier, demarcation point, committed and burst rates, interface and encapsulation, addressing and routing handoff, MTU, availability commitments, support escalation, maintenance notification, and restoration targets. Two nominally separate circuits are not genuinely diverse if they share the same duct, pole route, building entrance, carrier aggregation point, power source, or upstream provider failure domain.
+
 ---
 
 ## 4. IP Addressing & Routing
@@ -306,9 +320,15 @@ IP provides a common network-layer service across heterogeneous link technologie
 
 IPv4 uses 32-bit addresses. Address planning must distinguish public space, private-use ranges, loopback, link-local, multicast, and other special-purpose ranges. Private addressing commonly requires NAT or another translation method for Internet access, but NAT does not replace security policy. Allocation should be documented and account for site summaries, subnet purpose, reservations, infrastructure interfaces, growth, and overlap risk.
 
-### 4.2 IPv6 Addressing
+### 4.2 IPv6 Addressing and Autoconfiguration
 
-IPv6 uses 128-bit addresses and supports hierarchical allocation and different local-link mechanisms. Address types include global unicast, unique local, link-local, multicast, and loopback. IPv6 does not use broadcast in the IPv4 sense; multicast and Neighbor Discovery fulfil related functions. IPv6 deployment requires routing, firewall policy, DNS, monitoring, endpoint configuration, provider support, and incident response to be IPv6-aware. Dual-stack networks must apply equivalent policy to both families.
+IPv6 uses 128-bit addresses and supports hierarchical allocation and different local-link mechanisms. Address types include global unicast, unique local, link-local, multicast, and loopback. IPv6 does not use broadcast in the IPv4 sense; multicast and Neighbor Discovery fulfil related functions.
+
+IPv6 hosts can obtain addressing information through **Stateless Address Autoconfiguration (SLAAC)**, **DHCPv6**, or a combination of both. Router Advertisements (RAs), defined by Neighbor Discovery, communicate the presence of routers and provide prefix and other on-link information. RA flags can indicate whether hosts should use DHCPv6 for address configuration or other configuration information. DHCPv6 can provide addresses, delegated prefixes, DNS-related options, and other configuration data, depending on the deployment.
+
+**The IPv6 default router is learned from Router Advertisements, not from a DHCPv6 default-gateway option.** DHCPv6 has no defined default-gateway option. This differs from DHCPv4, where the Router option can provide the default gateway. A host's IPv6 default-router list and on-link prefix information are determined through Neighbor Discovery and RAs. DHCPv6 Prefix Delegation is commonly used to delegate prefixes to downstream routers or customer networks; it does not replace the need for RAs on the local link.
+
+IPv6 deployment requires routing, firewall policy, DNS, monitoring, endpoint configuration, provider support, and incident response to be IPv6-aware. Dual-stack networks must apply equivalent policy to both families. Test SLAAC, DHCPv6, RA handling, DNS, routing, and security controls together; protect networks against rogue or unauthorized Router Advertisements where the platform supports appropriate controls.
 
 ### 4.3 Subnetting and CIDR
 
@@ -338,15 +358,27 @@ OSPF and IS-IS are link-state routing protocols used within an autonomous system
 
 BGP exchanges reachability information between autonomous systems and is governed by routing policy rather than physical distance alone. Important concepts include AS_PATH, NEXT_HOP, LOCAL_PREF, MED, communities, import and export policy, route filtering, and maximum-prefix limits. Use explicit policies, prefix filters, route validation, session monitoring, and rollback procedures. A stable BGP session does not prove that routes or data-plane forwarding are correct.
 
-### 4.10 Network Address and Port Translation
+### 4.10 First-Hop Redundancy, BFD, and Equal-Cost Multipath
 
-NAT changes source or destination address information; PAT additionally maps transport ports to distinguish connections. Common uses include private-to-public IPv4 access and address overlap management. NAT complicates end-to-end connectivity, logging, troubleshooting, protocol behaviour, and peer-to-peer applications. Translation state is not authorization; firewall and application policies remain necessary.
+Several mechanisms address different parts of routed-path availability and must not be treated as interchangeable:
 
-### 4.11 Multicast Routing
+- **First-Hop Redundancy Protocols (FHRPs):** These provide a resilient default-gateway function when multiple routers or Layer 3 devices serve the same subnet. VRRP is a standards-based example; some environments also use vendor-specific or fabric-native gateway redundancy. Design must define master/active selection, pre-emption behaviour, health tracking, failure detection, and convergence expectations.
+- **Bidirectional Forwarding Detection (BFD):** BFD provides rapid detection of forwarding-path failures between adjacent systems and can inform a routing protocol or other control mechanism. BFD does not calculate routes or provide gateway redundancy by itself. Timers must be selected with regard to platform scale, CPU load, link type, and the risk of false failure detection.
+- **Equal-Cost Multi-Path (ECMP):** ECMP allows traffic to use multiple next hops with equal routing cost. Traffic is commonly distributed using a flow hash to reduce packet reordering. Validate hashing, path symmetry requirements, stateful firewall placement, per-path capacity, and behaviour when one next hop is removed.
 
-Multicast supports delivery from a source to a group of receivers without a separate unicast stream for every receiver. It depends on group membership signalling and multicast routing. It can be efficient for one-to-many distribution but adds operational and security complexity and is not uniformly supported by providers or cloud networks.
+High availability requires testing the entire failure chain: fault detection, route or gateway state change, forwarding-table update, application reconnection, and recovery to the preferred state. A redundant topology is not sufficient evidence that failover meets the required service objective.
 
-### 4.12 MPLS and Segment Routing
+### 4.11 Network Address and Port Translation
+
+NAT changes source or destination address information; PAT additionally maps transport ports to distinguish connections. Common uses include private-to-public IPv4 access and address overlap management. NAT complicates end-to-end connectivity, logging, troubleshooting, protocol behaviour, and peer-to-peer applications. Translation state is not authorization; firewall and application policies remain necessary. IPv6 is designed to support end-to-end addressing and should not be assumed to require NAT as a normal substitute for routing or security policy.
+
+### 4.12 Multicast Routing and Group Membership
+
+Multicast supports delivery from a source to a group of receivers without a separate unicast stream for every receiver. It depends on group-membership signalling and multicast routing. **IGMP** is used for IPv4 multicast membership; **MLD**, carried over ICMPv6, serves the corresponding role for IPv6. Version and feature selection affect source filtering and group-state behaviour.
+
+**Protocol Independent Multicast (PIM)** is used to build multicast distribution trees. PIM Sparse Mode (PIM-SM) is common in routed enterprise and provider designs; Source-Specific Multicast (SSM) limits delivery to traffic from an explicitly selected source and can simplify receiver intent and state. Design must address rendezvous-point architecture where applicable, boundary controls, group and source filtering, querier placement, scope, monitoring, and interaction with Layer 2 snooping. Multicast is not uniformly supported by providers, overlays, or cloud networks and should be validated end to end before being selected.
+
+### 4.13 MPLS and Segment Routing
 
 Multiprotocol Label Switching (MPLS) forwards traffic using labels and can support provider VPN services, traffic engineering, and service separation. Segment Routing encodes an ordered path or set of instructions into packet or label information, depending on the data plane. These technologies are generally used in provider, backbone, or large enterprise environments. Their use requires clear understanding of control-plane distribution, failure behaviour, label or segment policy, operations, and provider boundaries; they are not required for every routed network.
 
@@ -468,9 +500,14 @@ Design considerations include authoritative redundancy, registrar and zone contr
 
 ### 7.2 Dynamic Host Configuration Protocol
 
-DHCP supplies network configuration such as IP address, subnet mask or prefix information, gateway, DNS resolver, lease duration, and other options. DHCPv4 and DHCPv6 differ in protocol details and coexistence with IPv6 address autoconfiguration. Relay agents allow clients to reach a DHCP service across routed boundaries.
+The Dynamic Host Configuration Protocol (DHCP) automates the delivery of host network configuration, but DHCPv4 and DHCPv6 have important differences:
 
-DHCP scopes must not overlap unintentionally. Reservation and exclusion policies, lease duration, failover design, relay configuration, rogue-server detection, and logging should be managed centrally. DHCP snooping and related Layer 2 controls can help restrict unauthorized DHCP responses.
+- **DHCPv4** can provide an IPv4 address, subnet mask, default router through its Router option, DNS resolver information, lease duration, and other options.
+- **DHCPv6** can provide IPv6 addresses, delegated prefixes, DNS-related information, and other configuration options. It does **not** provide a defined default-gateway option. IPv6 hosts learn default routers and on-link prefix information through Neighbor Discovery Router Advertisements (RAs).
+- **SLAAC and DHCPv6 can coexist.** RAs advertise prefixes and flags that influence whether a host uses SLAAC, DHCPv6 for address configuration, or DHCPv6 for other configuration information. A network may therefore use SLAAC for addresses and DHCPv6 for selected options, or use stateful DHCPv6 addressing while still relying on RAs for the default router.
+- **DHCPv6 Prefix Delegation (DHCPv6-PD)** allows a provider or upstream network to delegate an IPv6 prefix to a downstream router. The downstream router then advertises suitable prefixes on its own links using RAs; Prefix Delegation is not itself a default-router advertisement.
+
+Relay agents allow clients to reach DHCP services across routed boundaries. DHCP scopes and pools must not overlap unintentionally. Reservation and exclusion policies, lease duration, failover design, relay configuration, rogue-server detection, and logging should be managed centrally. DHCP snooping and related Layer 2 controls can help restrict unauthorized DHCPv4 responses; IPv6 deployments also need controls for unauthorized Router Advertisements and DHCPv6 where supported.
 
 ### 7.3 IP Address Management
 
@@ -500,7 +537,14 @@ Service discovery allows clients or infrastructure components to identify availa
 
 ### 7.8 Network Management Protocols
 
-SNMP supports monitoring and selected management operations through managed objects and notifications. Modern environments may also use streaming telemetry, model-driven interfaces, device APIs, and configuration protocols. Management protocols should be versioned, authenticated, encrypted where supported, and restricted to management networks.
+Network management uses protocols and APIs to retrieve device state, collect telemetry, apply configuration, and coordinate operations. Common mechanisms include:
+
+- **SNMPv3:** Provides message authentication, integrity, optional confidentiality, and access-control mechanisms. Prefer appropriately configured SNMPv3 security levels for managed infrastructure. SNMPv1 and SNMPv2c community strings do not provide equivalent cryptographic protection and should not be exposed across untrusted networks.
+- **Syslog:** Transports event and diagnostic messages from network devices and systems to centralized collectors. Protect transport where supported, synchronize clocks, control access, and define retention and integrity requirements.
+- **IPFIX and flow telemetry:** IPFIX standardizes the export of flow information. sFlow is another widely deployed sampling-based monitoring technology. Flow records provide traffic summaries, not full packet contents, and their sampling and template behaviour must be understood.
+- **Streaming telemetry and management APIs:** Protocols and models such as gNMI, NETCONF, RESTCONF, and OpenConfig-based interfaces can expose structured operational state and configuration. Confirm supported data models, subscription behaviour, authentication, authorization, and version compatibility.
+
+Management traffic should be separated from user traffic where appropriate, authenticated, encrypted, access-controlled, rate-limited, and monitored. Select protocols based on interoperability, device support, operational skill, security properties, and the data needed; avoid assuming that a single management protocol covers configuration, events, metrics, and flow analysis equally well.
 
 ---
 
@@ -602,7 +646,7 @@ IoT environments may use Wi-Fi, Bluetooth Low Energy, Zigbee, Thread, LoRaWAN, c
 
 ### 9.10 Industrial and Operational Technology Networks
 
-Operational Technology (OT) networks connect industrial control systems, supervisory control, sensors, and machinery. Their priorities may include safety, determinism, long equipment lifecycles, and process availability. IT security controls must be adapted to operational risk; changes should be tested and coordinated with process owners. Segmentation, asset visibility, controlled remote access, and safe recovery are foundational.
+Operational Technology (OT) networks connect industrial control systems, supervisory control, sensors, and machinery. Their priorities may include safety, determinism, long equipment lifecycles, and process availability. IT security controls must be adapted to operational risk; changes should be tested and coordinated with process owners. Segmentation, asset visibility, controlled remote access, and safe recovery are foundational. OT security programmes should consider the IEC 62443 series and guidance such as NIST SP 800-82, while accounting for safety engineering, vendor support, legacy devices, and the limits of active scanning or intrusive testing.
 
 ---
 
@@ -1037,11 +1081,15 @@ Collect device logs, system events, authentication records, configuration change
 
 ### 17.5 Metrics and Telemetry
 
-Telemetry includes interface counters, CPU and memory usage, queue drops, storage latency, service response time, packet loss, and cloud resource metrics. Metrics must have defined units, labels, sampling intervals, and ownership. Excessive cardinality can make monitoring expensive and difficult to operate. Thresholds should reflect known service behaviour and be reviewed as workloads evolve.
+Telemetry includes interface counters, CPU and memory usage, queue drops, storage latency, service response time, packet loss, and cloud resource metrics. Network data may be collected through SNMPv3 polling, traps or informs, streaming telemetry, gNMI subscriptions, device APIs, and controller interfaces. Metrics must have defined units, labels, sampling intervals, time synchronization, and ownership. Excessive cardinality can make monitoring expensive and difficult to operate. Thresholds should reflect known service behaviour and be reviewed as workloads evolve.
+
+No single telemetry mechanism provides a complete operational picture. Polling can miss short-lived events; streaming systems can create ingestion and retention pressure; sampled flow records may not represent every packet; and packet captures expose more sensitive detail than aggregated counters. A monitoring design should state the coverage, sampling, loss, latency, and blind spots of each collection method.
 
 ### 17.6 Network Traffic Analysis
 
-Flow records, packet capture, and interface statistics help reveal who communicates, how much traffic is exchanged, and where bottlenecks occur. Traffic analysis should respect privacy, data minimization, retention, and lawful monitoring policies. Encrypted traffic reduces payload visibility but leaves some metadata available; collection should be justified and controlled.
+Flow records, packet capture, and interface statistics help reveal who communicates, how much traffic is exchanged, and where bottlenecks occur. IPFIX, sFlow, and vendor flow-export formats can provide source and destination information, ports, protocol, byte and packet counts, and timing metadata. Their records are summaries and may be sampled, aggregated, or exported with delay; they should not be treated as a complete packet-by-packet audit trail.
+
+Traffic analysis should respect privacy, data minimization, retention, and lawful monitoring policies. Encrypted traffic reduces payload visibility but leaves some metadata available; collection should be justified and controlled. Define where flow records are collected, how sampling is configured, how exporters are authenticated, and how telemetry loss or collector overload is detected.
 
 ### 17.7 Packet Capture and Inspection
 
@@ -1084,6 +1132,21 @@ Maintenance includes patching, firmware updates, capacity changes, certificate r
 ### 17.15 Site Reliability Engineering
 
 Site Reliability Engineering (SRE) applies software and systems engineering methods to the operation of services. Infrastructure teams can use service-level indicators and objectives, error budgets, automation, toil reduction, capacity analysis, and blameless incident learning to balance reliability with delivery speed. SRE is an operating discipline, not a synonym for monitoring or a guarantee of uptime; it requires measurable service objectives, engineering ownership, and authority to address systemic risks.
+
+### 17.16 Infrastructure Testing, Commissioning, and Acceptance
+
+Commissioning verifies that installed infrastructure is safe, correctly built, configured, documented, and ready to enter operational service. Testing should be planned from requirements and design risks rather than improvised after installation. Define test owner, prerequisites, test method, expected result, evidence, severity of failure, remediation path, and acceptance authority.
+
+A commissioning plan may include:
+
+- **Physical media and facilities:** copper certification to the applicable cabling category, fiber inspection and insertion-loss testing, OTDR testing where appropriate, labeling checks, rack and grounding inspection, power and UPS tests, cooling and environmental alarms, and verification of diverse physical routes.
+- **Network functionality:** interface speed and duplex, VLAN and trunk policy, MTU and Path MTU Discovery, addressing, DHCPv4/DHCPv6, SLAAC and RA behaviour, DNS, routing adjacencies, BGP policy, multicast membership and forwarding where used, and management-plane reachability.
+- **Wireless acceptance:** predictive design review, on-site RF survey, channel and power validation, coverage and capacity checks, roaming tests, interference review, and authentication tests in representative operating conditions.
+- **Resilience and performance:** link, device, path, provider, power, and service failover; convergence and recovery time; ECMP and gateway behaviour; throughput and latency under expected load; queue and buffer behaviour; and capacity headroom.
+- **Security validation:** segmentation and permitted-flow tests, firewall policy review, management access control, certificate validation, logging and alert delivery, vulnerability checks appropriate to the environment, and safe verification of security controls.
+- **Recovery and operations:** configuration backup and restore, software or firmware rollback where applicable, monitoring and alert tests, inventory and diagram reconciliation, escalation contacts, support handover, runbook availability, and restoration exercises.
+
+Use Factory Acceptance Testing (FAT) and Site Acceptance Testing (SAT) where the procurement or project model requires them. Record deviations, accepted risks, limitations, test evidence, and compensating controls. Acceptance should require that unresolved defects have an accountable owner and an approved disposition; a successful link light or a passing ping is not sufficient proof that a service is ready for production.
 
 ---
 
@@ -1293,44 +1356,60 @@ The glossary provides concise definitions. The main chapters remain the authorit
 |---|---|
 | **ACL** | Access Control List; rules that permit or deny selected traffic or operations. |
 | **AS / ASN** | Autonomous System / Autonomous System Number; a routing domain and its identifier. |
+| **BFD** | Bidirectional Forwarding Detection; a protocol for rapid detection of forwarding-path failures. |
 | **BGP** | Border Gateway Protocol; the principal inter-domain routing protocol used to exchange reachability between autonomous systems. |
 | **BMC** | Baseboard Management Controller; an embedded system for out-of-band server management. |
 | **CDN** | Content Delivery Network; geographically distributed infrastructure for caching and delivering content. |
 | **CIDR** | Classless Inter-Domain Routing; a method of representing IP prefixes using prefix length. |
 | **CMDB** | Configuration Management Database; a repository of configuration items and their relationships. |
 | **DAS** | Direct-Attached Storage; storage connected directly to a host. |
-| **DHCP** | Dynamic Host Configuration Protocol; a protocol for assigning host network configuration. |
-| **DNS** | Domain Name System; a hierarchical distributed naming system. |
 | **DDoS** | Distributed Denial of Service; an attack that attempts to exhaust service or network resources using distributed sources. |
+| **DHCP** | Dynamic Host Configuration Protocol; a protocol family for automatically delivering host network configuration. |
+| **DHCPv6-PD** | DHCPv6 Prefix Delegation; a mechanism for delegating an IPv6 prefix to a downstream router. |
+| **DNS** | Domain Name System; a hierarchical distributed naming system. |
+| **DOCSIS** | Data Over Cable Service Interface Specification; a family of specifications for broadband data over cable networks. |
+| **ECMP** | Equal-Cost Multi-Path; forwarding across multiple next hops with equal routing cost. |
+| **FHRP** | First-Hop Redundancy Protocol; a mechanism that provides a resilient default-gateway function. |
 | **FIB** | Forwarding Information Base; the data-plane structure used to forward packets. |
+| **GPON** | Gigabit-capable Passive Optical Network; a PON technology family standardized by ITU-T. |
+| **gNMI** | gRPC Network Management Interface; an interface for configuration and streaming telemetry on supported network devices. |
 | **HA** | High Availability; a design objective and set of practices for reducing service interruption. |
 | **HTTP** | Hypertext Transfer Protocol; an application protocol for resource exchange. |
 | **IaC** | Infrastructure as Code; management of infrastructure through versioned, machine-readable definitions. |
 | **ICMP** | Internet Control Message Protocol; network-layer control and diagnostic messaging. |
+| **IGMP** | Internet Group Management Protocol; IPv4 multicast group-membership signalling. |
 | **IPAM** | IP Address Management; planning and tracking of IP address resources. |
+| **IPFIX** | IP Flow Information Export; a standard protocol for exporting network flow information. |
 | **ISP** | Internet Service Provider; an organization providing Internet connectivity or related services. |
 | **IXP** | Internet Exchange Point; a facility where networks exchange traffic. |
 | **LACP** | Link Aggregation Control Protocol; a protocol for negotiating aggregated links. |
 | **LAN** | Local Area Network; a network serving a limited geographic or organizational area. |
 | **LLDP** | Link Layer Discovery Protocol; a standard mechanism for advertising neighbour information. |
+| **MLD** | Multicast Listener Discovery; IPv6 multicast group-membership signalling. |
 | **MTU** | Maximum Transmission Unit; the maximum packet or frame payload size supported at a given link layer. |
-| **NAT / PAT** | Network Address Translation / Port Address Translation; mechanisms that rewrite address and, where applicable, port information. |
 | **NAS** | Network-Attached Storage; file storage made available over a network. |
+| **NAT / PAT** | Network Address Translation / Port Address Translation; mechanisms that rewrite address and, where applicable, port information. |
 | **NMS** | Network Management System; tooling for observing and administering network infrastructure. |
 | **NTP** | Network Time Protocol; a protocol for synchronizing clocks over networks. |
 | **OT** | Operational Technology; systems that monitor or control physical processes and industrial equipment. |
+| **OTDR** | Optical Time-Domain Reflectometer; a test instrument used to characterize fiber links and locate events or faults. |
+| **PIM** | Protocol Independent Multicast; a family of multicast routing protocols. |
 | **PoE** | Power over Ethernet; delivery of electrical power over Ethernet cabling. |
+| **PON** | Passive Optical Network; an optical access architecture using passive distribution between provider and customer equipment. |
 | **QoS** | Quality of Service; traffic classification and resource-management mechanisms for differentiated network treatment. |
+| **RA** | Router Advertisement; an IPv6 Neighbor Discovery message used to announce routers and prefix information. |
 | **RPO** | Recovery Point Objective; the target maximum tolerable data loss measured in time. |
 | **RTO** | Recovery Time Objective; the target time to restore a service after disruption. |
 | **RPKI** | Resource Public Key Infrastructure; a cryptographic framework for validating Internet number resource authorizations. |
 | **SAN** | Storage Area Network; a network providing block-level access to storage. |
 | **SDN** | Software-Defined Networking; network architectures using programmable or separated control functions. |
 | **SLA** | Service Level Agreement; a formal agreement defining service commitments and responsibilities. |
+| **SLAAC** | Stateless Address Autoconfiguration; a mechanism through which IPv6 hosts configure addresses using information advertised by routers. |
 | **SLI** | Service Level Indicator; a defined measurement of service behaviour. |
 | **SLO** | Service Level Objective; a target for one or more service indicators. |
 | **SNMP** | Simple Network Management Protocol; a protocol used to monitor and manage network devices. |
 | **STP** | Spanning Tree Protocol; a family of mechanisms that prevent Layer 2 forwarding loops. |
+| **Syslog** | A protocol and message format for transporting event and diagnostic messages. |
 | **TCP** | Transmission Control Protocol; a reliable, ordered byte-stream transport protocol. |
 | **TLS** | Transport Layer Security; a protocol family providing cryptographic protection for communication. |
 | **UDP** | User Datagram Protocol; a connectionless datagram transport protocol. |
@@ -1341,6 +1420,7 @@ The glossary provides concise definitions. The main chapters remain the authorit
 | **WAN** | Wide Area Network; a network spanning geographically separated locations. |
 | **WAF** | Web Application Firewall; a security control that inspects and filters web application traffic. |
 | **WLAN** | Wireless Local Area Network; a local network using wireless communication. |
+| **XGS-PON** | 10-Gigabit-capable Symmetric Passive Optical Network; a PON technology supporting symmetric nominal line rates. |
 
 ---
 
@@ -1361,6 +1441,19 @@ The glossary provides concise definitions. The main chapters remain the authorit
 - [RFC 9846 — TLS 1.3](https://www.rfc-editor.org/rfc/rfc9846) — TLS 1.3 specification published in July 2026, superseding RFC 8446.
 - [RFC 1034 — Domain Names: Concepts and Facilities](https://www.rfc-editor.org/rfc/rfc1034) and [RFC 1035 — Domain Names: Implementation and Specification](https://www.rfc-editor.org/rfc/rfc1035) — foundational DNS specifications; consult later DNS extensions and updates for modern operation.
 - [RFC 2131 — Dynamic Host Configuration Protocol](https://www.rfc-editor.org/rfc/rfc2131) — DHCPv4 specification.
+- [RFC 9915 — Dynamic Host Configuration Protocol for IPv6 (DHCPv6)](https://www.rfc-editor.org/rfc/rfc9915) — current DHCPv6 specification; obsoletes RFC 8415.
+- [RFC 4861 — Neighbor Discovery for IP version 6 (IPv6)](https://www.rfc-editor.org/rfc/rfc4861) — IPv6 Neighbor Discovery, including Router Advertisements and default-router discovery.
+- [RFC 4862 — IPv6 Stateless Address Autoconfiguration](https://www.rfc-editor.org/rfc/rfc4862) — SLAAC behaviour.
+- [RFC 8504 — IPv6 Node Requirements](https://www.rfc-editor.org/rfc/rfc8504) — IPv6 host and router requirements, including the role of Router Advertisements in default-router discovery.
+- [RFC 9568 — Virtual Router Redundancy Protocol (VRRP) Version 3](https://www.rfc-editor.org/rfc/rfc9568) — standardized first-hop redundancy for IPv4 and IPv6.
+- [RFC 5880 — Bidirectional Forwarding Detection (BFD)](https://www.rfc-editor.org/rfc/rfc5880) — base specification for rapid forwarding-path failure detection; consult later updates, including RFC 9747.
+- [RFC 2992 — Analysis of an Equal-Cost Multi-Path Algorithm](https://www.rfc-editor.org/rfc/rfc2992) — analysis of ECMP forwarding behaviour.
+- [RFC 3376 — Internet Group Management Protocol, Version 3](https://www.rfc-editor.org/rfc/rfc3376) — IPv4 multicast group membership and source filtering.
+- [RFC 3810 — Multicast Listener Discovery Version 2 (MLDv2)](https://www.rfc-editor.org/rfc/rfc3810) — IPv6 multicast group membership and source filtering.
+- [RFC 7761 — Protocol Independent Multicast - Sparse Mode (PIM-SM)](https://www.rfc-editor.org/rfc/rfc7761) — multicast routing specification; consult later updates, including RFC 8736 and RFC 9436.
+- [RFC 3411 — An Architecture for Describing Simple Network Management Protocol (SNMP) Management Frameworks](https://www.rfc-editor.org/rfc/rfc3411) — SNMP framework architecture, including SNMPv3 security and access-control models.
+- [RFC 5424 — The Syslog Protocol](https://www.rfc-editor.org/rfc/rfc5424) — standardized syslog message format and protocol.
+- [RFC 7011 — Specification of the IP Flow Information Export (IPFIX) Protocol](https://www.rfc-editor.org/rfc/rfc7011) — IP flow export protocol.
 - [RFC 4033 — DNS Security Introduction and Requirements](https://www.rfc-editor.org/rfc/rfc4033) — DNSSEC overview and requirements.
 
 ### 22.2 Ethernet, Wireless, and Telecommunications Standards
@@ -1369,9 +1462,17 @@ The glossary provides concise definitions. The main chapters remain the authorit
 - [IEEE 802.3-2022 — Ethernet](https://standards.ieee.org/ieee/802.3/10422/) — Ethernet MAC and physical-layer specifications. Verify current amendments and revisions before procurement or implementation.
 - [IEEE 802.1Q-2022 — Bridges and Bridged Networks](https://standards.ieee.org/ieee/802.1q/10323/) — bridging, VLAN, and related network functions. Check amendment history for current requirements.
 - [IEEE 802.11-2024 — Wireless LAN](https://standards.ieee.org/ieee/802.11/10548/) — wireless LAN MAC and PHY specification revision.
-- [ITU-T Recommendations](https://www.itu.int/rec/T-REC/en) — telecommunications and transport recommendations.
-- [Telecommunications Industry Association (TIA)](https://tiaonline.org/) — telecommunications infrastructure standards and guidance.
-- [TIA-942 Data Center Infrastructure Standard](https://tiaonline.org/our-work/certifications/tia-942-certification/) — data-center site, telecommunications, electrical, mechanical, security, and resilience infrastructure.
+- [IEEE 802.1AX-2020 — Link Aggregation](https://standards.ieee.org/ieee/802.1AX/6768/) — link aggregation and LACP-related standardization; the IEEE catalogue lists the 802.1AXdz-2025 amendment, so verify applicable amendments.
+- [ANSI/TIA-568, TIA-569, TIA-606, and TIA-607 standards families](https://tiaonline.org/what-we-do/standards/) — structured cabling, pathways and spaces, administration/labeling, and bonding/grounding. Consult the current part and revision for the installation type.
+- ISO/IEC 11801 series — generic cabling for customer premises. Identify the applicable current part and edition in the [ISO standards catalogue](https://www.iso.org/standards.html).
+- ISO/IEC 22237 series and [EN 50600 series](https://standards.cencenelec.eu/) — data-centre facilities and infrastructure standards. Confirm the applicable part, national adoption, and current edition in the relevant standards catalogue.
+- [ASHRAE Technical Committee 9.9](https://www.ashrae.org/technical-resources/bookstore/datacom-series) — data-processing environments, thermal guidelines, and facility-related guidance.
+- [ITU-T Recommendations](https://www.itu.int/rec/T-REC/en) — telecommunications and transport recommendations. Relevant access families include [G.984 — GPON](https://www.itu.int/rec/T-REC-G.984.1/en) and [G.9807.1 — XGS-PON](https://www.itu.int/rec/T-REC-G.9807.1/en).
+- [CableLabs DOCSIS specifications and technology resources](https://www.cablelabs.com/technologies/docsis) — cable broadband access specifications and developments.
+- [Broadband Forum](https://www.broadband-forum.org/) — broadband access, DSL, fiber, and service-provider architecture specifications.
+- [TIA-942 Data Center Infrastructure Standard](https://tiaonline.org/our-work/certifications/tia-942-certification/) — overview and certification information for data-center site, telecommunications, electrical, mechanical, security, and resilience infrastructure; consult the standard itself for normative requirements.
+
+The IEEE 802.3-2022, IEEE 802.1Q-2022, and IEEE 802.11-2024 references identify base editions, not a guarantee that every later amendment or corrigendum is included. Check the IEEE catalogue and applicable amendment register at the time of design or procurement; 802.3 and 802.1Q have subsequent amendment activity that may affect particular deployments.
 
 ### 22.3 Internet Number Resources and Routing Security
 
@@ -1390,6 +1491,8 @@ The glossary provides concise definitions. The main chapters remain the authorit
 - [NIST Computer Security Resource Center](https://csrc.nist.gov/) — publications and security resources.
 - [CISA](https://www.cisa.gov/) — infrastructure security, vulnerability, incident, and resilience guidance.
 - [CIS Critical Security Controls](https://www.cisecurity.org/controls) — prioritized defensive safeguards; applicability must be assessed for the environment.
+- [NIST SP 800-82 Rev. 3 — Guide to Operational Technology (OT) Security](https://csrc.nist.gov/pubs/sp/800/82/r3/final) — security guidance for OT environments and industrial control systems. Check the NIST publication page for the status of Revision 4 before using Rev. 3 as the latest basis for a new project.
+- [ISA/IEC 62443 Series](https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards) — industrial automation and control systems security standards.
 
 ### 22.5 Virtualization, Containers, and Cloud
 
@@ -1405,6 +1508,7 @@ The glossary provides concise definitions. The main chapters remain the authorit
 - [NVM Express](https://nvmexpress.org/specifications/) — NVMe specifications and technical resources.
 - [SNIA](https://www.snia.org/standards) — storage networking standards and technical resources.
 - [Uptime Institute](https://uptimeinstitute.com/) — data-center availability and operational guidance. Its rating schemes should be interpreted according to their own definitions and assessment scope.
+- Facility, electrical, cooling, fire-protection, and occupational-safety requirements must also be checked against applicable national building codes, electrical codes, fire codes, and local regulations; international data-center standards do not replace statutory requirements.
 
 ### 22.7 Applying References Correctly
 
@@ -1423,4 +1527,4 @@ The **Network, Internet & Infrastructure Engineering Framework** is intended to 
 
 Together with `software-design.md`, it forms two complementary knowledge domains. The software engineering reference focuses on the design and development of software itself; this infrastructure reference focuses on the networks, Internet connectivity, servers, storage, facilities, cloud platforms, and operating practices on which software and digital services depend.
 
-The value of the framework lies not in adopting every technology it names, but in making infrastructure responsibilities visible, design decisions explainable, operational dependencies manageable, and service quality measurable.
+The value of the framework lies not in adopting every technology it names, but in making infrastructure responsibilities visible, design decisions explainable, operational dependencies manageable, acceptance evidence reproducible, and service quality measurable.
